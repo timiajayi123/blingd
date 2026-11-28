@@ -14,16 +14,20 @@ export async function GET(request: NextRequest) {
   };
   const params = request.nextUrl.searchParams;
   const state = request.cookies.get("admin_google_state")?.value;
-  if (!state || !secretsMatch(params.get("state") || "", state)) return fail("google");
+  if (!state || !secretsMatch(params.get("state") || "", state)) return fail("state");
   const userId = params.get("userId"), secret = params.get("secret");
-  if (!userId || !secret) return fail("google");
+  if (!userId || !secret) return fail("oauth_callback");
   const { projectId, endpoint, configured } = getAdminGoogleConfig();
   if (!configured) return fail("configuration");
-  const client = new Client().setEndpoint(endpoint).setProject(projectId);
+  const client = new Client().setEndpoint(endpoint).setProject(projectId).setKey(process.env.APPWRITE_API_KEY!.trim());
   let account: Account | undefined;
+  let stage = "session_exchange";
   try {
     const session = await new Account(client).createSession(userId, secret);
-    account = new Account(client.setSession(session.secret));
+    if (!session.secret) return fail("session_secret");
+    // Do not carry the API key into requests that must verify the user's identity.
+    account = new Account(new Client().setEndpoint(endpoint).setProject(projectId).setSession(session.secret));
+    stage = "account_check";
     const [user, currentSession] = await Promise.all([account.get(), account.getSession("current")]);
     if (currentSession.provider !== "google" || !user.emailVerification || !isAllowedAdminEmail(user.email)) return fail("denied");
     const token = createAdminSessionToken(user.email);
@@ -34,8 +38,10 @@ export async function GET(request: NextRequest) {
     response.headers.set("Cache-Control", "no-store");
     response.headers.set("Referrer-Policy", "no-referrer");
     return response;
-  } catch {
-    return fail("google");
+  } catch (error: unknown) {
+    const failure = error as { code?: unknown; type?: unknown };
+    console.error("Google admin login failed", { stage, code: typeof failure.code === "number" ? failure.code : undefined, type: typeof failure.type === "string" ? failure.type : undefined });
+    return fail(stage);
   } finally {
     await account?.deleteSession("current").catch(() => undefined);
   }

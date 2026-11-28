@@ -39,7 +39,7 @@ export default function AdminLayout({
           const check = await fetch('/api/admin/google/status', { cache: 'no-store' });
           if (check.ok) {
             const config = await check.json();
-            const missing = Array.isArray(config.missing) ? config.missing.filter((name: unknown) => name === 'NEXT_PUBLIC_APPWRITE_PROJECT' || name === 'ADMIN_SESSION_SECRET') : [];
+            const missing = Array.isArray(config.missing) ? config.missing.filter((name: unknown) => name === 'NEXT_PUBLIC_APPWRITE_PROJECT' || name === 'ADMIN_SESSION_SECRET' || name === 'APPWRITE_API_KEY') : [];
             setConfigurationMessage(config.configured
               ? 'The required settings are now present. Click Continue with Google to try again.'
               : `This deployment is missing: ${missing.join(', ')}. Add these to Vercel Production and redeploy.`);
@@ -47,7 +47,21 @@ export default function AdminLayout({
             setConfigurationMessage('Deploy the latest main branch, then retry Google sign-in.');
           }
         }
-        if (authError) toast.error(authError === 'denied' ? 'This Google account is not authorized as an administrator.' : authError === 'configuration' ? 'Google admin access needs configuration.' : 'Google sign-in could not be completed. Please try again.');
+        const messages: Record<string, string> = {
+          denied: 'This Google account is not authorized as an administrator.',
+          configuration: 'Google admin access needs configuration.',
+          state: 'Sign-in expired or its browser cookie is missing. Start again from blingd.ng/admin in the same browser.',
+          oauth_callback: 'Appwrite did not return a complete Google sign-in response. Check the Google provider configuration.',
+          session_exchange: 'Appwrite could not create the admin session. Check APPWRITE_API_KEY, its sessions.write scope, and the project ID.',
+          session_secret: 'Appwrite returned no session secret. Check that the server API key belongs to this project and has sessions.write access.',
+          account_check: 'The Google session was created but Appwrite could not verify the account. Check the Vercel function logs.',
+          google: 'Google sign-in was cancelled or rejected. Check the Appwrite Google provider and registered website domain.',
+        };
+        if (authError) {
+          const message = messages[authError] || 'Google sign-in could not be completed. Please try again.';
+          if (authError !== 'configuration') setConfigurationMessage(message);
+          toast.error(message);
+        }
       } catch {
         setIsAuthorized(false);
       } finally {

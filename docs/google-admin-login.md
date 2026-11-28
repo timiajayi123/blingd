@@ -18,7 +18,7 @@ Use the endpoint shown in your Appwrite project if it is in another region.
 `NEXT_PUBLIC_APPWRITE_PROJECT` is the project ID, not the project name or API key.
 Only public configuration uses `NEXT_PUBLIC_`. Never add this prefix to the session secret or API key.
 Generate a private session secret locally with `openssl rand -hex 32` and paste the result directly into Vercel.
-The Google login itself uses the project ID and session secret; the API key is for server-side catalogue and order operations.
+The server-side Google session exchange requires `APPWRITE_API_KEY` with the `sessions.write` scope to receive Appwrite's session secret. The key must belong to the same project as the configured project ID. Retain the scopes needed by existing catalogue and order operations as well.
 `APPWRITE_PROJECT_ID` and `APPWRITE_PROJECT` are also accepted server-side, but use the same project as `NEXT_PUBLIC_APPWRITE_PROJECT`.
 Google client ID and client secret belong in Appwrite's Google provider settings. Copy the exact redirect URI displayed by Appwrite into the Google Cloud OAuth client.
 

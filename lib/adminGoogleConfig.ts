@@ -15,6 +15,7 @@ export function getAdminGoogleConfig() {
   const missing = [
     ...(!projectId ? ["NEXT_PUBLIC_APPWRITE_PROJECT"] : []),
     ...(!sessionSecret?.trim() ? ["ADMIN_SESSION_SECRET"] : []),
+    ...(!process.env.APPWRITE_API_KEY?.trim() ? ["APPWRITE_API_KEY"] : []),
   ];
   return {
     projectId,
