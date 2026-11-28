@@ -19,6 +19,7 @@ export default function AdminLayout({
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isClient, setIsClient] = useState(false);
+  const [configurationMessage, setConfigurationMessage] = useState("");
 
   useEffect(() => {
     setIsClient(true);
@@ -34,6 +35,18 @@ export default function AdminLayout({
 
         localStorage.removeItem('admin_auth');
         const authError = new URLSearchParams(window.location.search).get('authError');
+        if (authError === 'configuration') {
+          const check = await fetch('/api/admin/google/status', { cache: 'no-store' });
+          if (check.ok) {
+            const config = await check.json();
+            const missing = Array.isArray(config.missing) ? config.missing.filter((name: unknown) => name === 'NEXT_PUBLIC_APPWRITE_PROJECT' || name === 'ADMIN_SESSION_SECRET') : [];
+            setConfigurationMessage(config.configured
+              ? 'The required settings are now present. Click Continue with Google to try again.'
+              : `This deployment is missing: ${missing.join(', ')}. Add these to Vercel Production and redeploy.`);
+          } else {
+            setConfigurationMessage('Deploy the latest main branch, then retry Google sign-in.');
+          }
+        }
         if (authError) toast.error(authError === 'denied' ? 'This Google account is not authorized as an administrator.' : authError === 'configuration' ? 'Google admin access needs configuration.' : 'Google sign-in could not be completed. Please try again.');
       } catch {
         setIsAuthorized(false);
@@ -65,6 +78,7 @@ export default function AdminLayout({
           </div>
 
           <div className="mt-8 space-y-4">
+            {configurationMessage && <p role="status" className="border border-white/20 bg-white/5 p-4 text-sm leading-6 text-white/80">{configurationMessage}</p>}
             <a
               href="/api/admin/google"
               className="flex h-14 w-full items-center justify-center gap-3 border border-white bg-white text-sm text-black transition hover:bg-zinc-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"

@@ -22,6 +22,11 @@ The Google login itself uses the project ID and session secret; the API key is f
 `APPWRITE_PROJECT_ID` and `APPWRITE_PROJECT` are also accepted server-side, but use the same project as `NEXT_PUBLIC_APPWRITE_PROJECT`.
 Google client ID and client secret belong in Appwrite's Google provider settings. Copy the exact redirect URI displayed by Appwrite into the Google Cloud OAuth client.
 
+If configuration errors persist after redeployment, open `/api/admin/google/status`.
+It returns only a configured flag and missing variable names, never values.
+`configured: true` means local prerequisites are present, not that Google OAuth has been tested.
+After adding settings, click Continue with Google again; reopening an old `authError=configuration` URL does not retry authentication.
+
 1. Enable Google under Auth providers in the storefront's Appwrite project and configure its Google OAuth credentials.
 2. Register the production website domain as an Appwrite Web platform. Set `NEXT_PUBLIC_SITE_URL` to that website's canonical origin; admin callbacks use this configured origin.
 3. `officialblingd@gmail.com` and `officialtimzi@gmail.com` are the built-in approved owners. Set `ADMIN_GOOGLE_EMAILS` to any additional approved Google email addresses, separated by commas. Set `ADMIN_SESSION_SECRET` to a private random secret in the deployment environment.
