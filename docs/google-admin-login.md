@@ -12,9 +12,11 @@ NEXT_PUBLIC_APPWRITE_ENDPOINT=https://fra.cloud.appwrite.io/v1
 NEXT_PUBLIC_APPWRITE_PROJECT=YOUR_BLINGD_APPWRITE_PROJECT_ID
 ADMIN_SESSION_SECRET=YOUR_RANDOM_PRIVATE_SECRET
 APPWRITE_API_KEY=YOUR_SERVER_API_KEY_FOR_ADMIN_DATA
+APPWRITE_DATABASE_ID=YOUR_STOREFRONT_DATABASE_ID
 ```
 
 Use the endpoint shown in your Appwrite project if it is in another region.
+`APPWRITE_DATABASE_ID` is required for the admin panel's data APIs, in addition to the login settings. It is the database ID, not the project ID. `NEXT_PUBLIC_APPWRITE_DATABASE_ID` is also accepted. Use the same database for both if both are set.
 `NEXT_PUBLIC_APPWRITE_PROJECT` is the project ID, not the project name or API key.
 Only public configuration uses `NEXT_PUBLIC_`. Never add this prefix to the session secret or API key.
 Generate a private session secret locally with `openssl rand -hex 32` and paste the result directly into Vercel.

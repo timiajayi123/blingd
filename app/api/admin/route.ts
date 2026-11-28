@@ -1,4 +1,7 @@
-import { Client, Databases, ID, Query } from "node-appwrite";
+import { ID, Query } from "node-appwrite";
+import { serverDatabase as databases } from "@/lib/serverAppwrite";
+import { getServerAppwriteConfig } from "@/lib/serverAppwriteConfig";
+import { adminAuthFailureDetails } from "@/lib/adminAppwriteRequest";
 import { NextResponse } from "next/server";
 import { parseOrderPayload, stringifyOrderPayload } from "@/lib/orderPayload";
 import { sendOrderStatusEmails } from "@/lib/orderStatusEmail";
@@ -7,25 +10,16 @@ import { isAdminRequest } from "@/lib/adminAuth";
 import { revalidateTag } from "next/cache";
 import { sendOrderConfirmationEmail } from "@/lib/orderConfirmationEmail";
 
-const ENDPOINT =
-  process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT ||
-  "https://fra.cloud.appwrite.io/v1";
-const PROJECT_ID =
-  process.env.APPWRITE_PROJECT_ID ||
-  process.env.NEXT_PUBLIC_APPWRITE_PROJECT ||
-  "unconfigured_source_project";
-const API_KEY = process.env.APPWRITE_API_KEY || "";
-const DATABASE_ID =
-  process.env.NEXT_PUBLIC_APPWRITE_DATABASE_ID || "unconfigured_source_database";
+const { apiKey: API_KEY, databaseId: DATABASE_ID, projectId: PROJECT_ID } = getServerAppwriteConfig();
 const PRODUCTS_COLLECTION_ID =
-  process.env.NEXT_PUBLIC_APPWRITE_PRODUCT_COLLECTION_ID || "storefront_products";
+  process.env.APPWRITE_PRODUCTS_COLLECTION_ID || process.env.APPWRITE_PRODUCT_COLLECTION_ID || process.env.NEXT_PUBLIC_APPWRITE_PRODUCT_COLLECTION_ID || "storefront_products";
 const ORDERS_COLLECTION_ID =
-  process.env.NEXT_PUBLIC_APPWRITE_ORDER_COLLECTION_ID || "storefront_orders";
+  process.env.APPWRITE_ORDER_COLLECTION_ID || process.env.APPWRITE_ORDERS_COLLECTION_ID || process.env.NEXT_PUBLIC_APPWRITE_ORDER_COLLECTION_ID || "storefront_orders";
 const SETTINGS_COLLECTION_ID =
-  process.env.NEXT_PUBLIC_APPWRITE_SETTINGS_COLLECTION_ID ||
+  process.env.APPWRITE_SETTINGS_COLLECTION_ID || process.env.NEXT_PUBLIC_APPWRITE_SETTINGS_COLLECTION_ID ||
   "storefront_settings";
 const CATEGORIES_COLLECTION_ID =
-  process.env.NEXT_PUBLIC_APPWRITE_CATEGORIES_COLLECTION_ID ||
+  process.env.APPWRITE_CATEGORIES_COLLECTION_ID || process.env.NEXT_PUBLIC_APPWRITE_CATEGORIES_COLLECTION_ID ||
   "storefront_categories";
 const DELIVERY_COLLECTION_ID =
   process.env.APPWRITE_DELIVERY_COLLECTION_ID ||
@@ -36,28 +30,11 @@ const DROPS_COLLECTION_ID =
   process.env.NEXT_PUBLIC_APPWRITE_DROPS_COLLECTION_ID ||
   "storefront_drops";
 
-const client = new Client()
-  .setEndpoint(ENDPOINT)
-  .setProject(PROJECT_ID)
-  .setKey(API_KEY);
-
-const databases = new Databases(client);
-
 // ============================================================================
 // AUDIT HELPER: Safe error logging
 // ============================================================================
 function logFullError(error: any) {
-  console.error("🚨 FULL ERROR DETAILS:");
-  console.error("  - type:", typeof error);
-  console.error("  - message:", error.message);
-  console.error("  - code:", error.code);
-  console.error("  - response:", error.response);
-  console.error("  - stack:", error.stack);
-  try {
-    console.error("  - full object:", JSON.stringify(error, null, 2));
-  } catch (e) {
-    console.error("  - (could not stringify full error)");
-  }
+  console.error("Admin Appwrite request failed", adminAuthFailureDetails(error));
 }
 
 function sanitizeDocumentData(
@@ -157,12 +134,12 @@ export async function POST(req: Request) {
 
     console.log("🔑 API Key Check (length):", API_KEY ? API_KEY.length : 0);
 
-    if (!API_KEY) {
+    if (!API_KEY || !DATABASE_ID || !PROJECT_ID) {
       console.error("❌ FATAL: APPWRITE_API_KEY IS MISSING!");
       return NextResponse.json(
         {
           error:
-            "Server configuration error: Admin API Key is missing. Please set APPWRITE_API_KEY in your environment variables.",
+            `Admin configuration is missing: ${[!API_KEY && "APPWRITE_API_KEY", !DATABASE_ID && "APPWRITE_DATABASE_ID", !PROJECT_ID && "APPWRITE_PROJECT_ID"].filter(Boolean).join(", ")}. Configure the Production environment and redeploy.`,
           audit: { step: 1, status: "FAILED", details: "No API key provided" },
         },
         { status: 500 },
@@ -706,19 +683,21 @@ export async function POST(req: Request) {
     logFullError(error);
     return NextResponse.json(
       {
-        error: error.message,
+        error: typeof error.code === "number" && error.code === 404
+          ? "Appwrite database, collection, or record was not found. Check the configured database and collection IDs."
+          : error.code === 401 || error.code === 403
+            ? "Appwrite rejected the server data request. Check the API key's database read/write permissions and project."
+            : "The admin data service could not complete this request. Check the server logs for the Appwrite failure code.",
         audit: {
           step: 10,
           status: "FAILED",
           fullError: {
-            message: error.message,
             code: error.code,
             type: error.type,
-            response: error.response,
           },
         },
       },
-      { status: error.code || 500 },
+      { status: typeof error.code === "number" && error.code >= 400 && error.code <= 599 ? error.code : 502 },
     );
   }
 }

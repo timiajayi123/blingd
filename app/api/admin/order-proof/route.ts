@@ -1,17 +1,11 @@
-import { Client, ID, Storage } from 'node-appwrite';
+import { ID } from 'node-appwrite';
+import { serverStorage as storage } from '@/lib/serverAppwrite';
 import { NextResponse } from 'next/server';
 import { isAdminRequest } from '@/lib/adminAuth';
 
 const BUCKET_ID = process.env.APPWRITE_ORDER_PROOF_BUCKET_ID || 'storefront_order_proofs';
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const ALLOWED_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'application/pdf']);
-
-const storage = new Storage(
-  new Client()
-    .setEndpoint(process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT || 'https://fra.cloud.appwrite.io/v1')
-    .setProject(process.env.APPWRITE_PROJECT_ID || process.env.NEXT_PUBLIC_APPWRITE_PROJECT || 'unconfigured_source_project')
-    .setKey(process.env.APPWRITE_API_KEY || '')
-);
 
 export async function POST(request: Request) {
   try {
