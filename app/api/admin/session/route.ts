@@ -1,46 +1,15 @@
 import { NextResponse } from "next/server";
 import {
   ADMIN_SESSION_COOKIE,
-  ADMIN_SESSION_SECONDS,
-  createAdminSessionToken,
   isAdminRequest,
-  secretsMatch,
 } from "@/lib/adminAuth";
-
-function getAdminPassword() {
-  return "password";
-}
 
 export async function GET(request: Request) {
   return NextResponse.json({ authenticated: isAdminRequest(request) });
 }
 
-export async function POST(request: Request) {
-  const body = await request.json().catch(() => ({}));
-  const password = typeof body.password === "string" ? body.password : "";
-  const expectedPassword = getAdminPassword();
-
-  if (!password || !secretsMatch(password, expectedPassword)) {
-    return NextResponse.json({ error: "Invalid access code" }, { status: 401 });
-  }
-
-  const token = createAdminSessionToken();
-  if (!token) {
-    return NextResponse.json(
-      { error: "Admin session secret is not configured" },
-      { status: 500 }
-    );
-  }
-
-  const response = NextResponse.json({ authenticated: true });
-  response.cookies.set(ADMIN_SESSION_COOKIE, token, {
-    httpOnly: true,
-    sameSite: "strict",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: ADMIN_SESSION_SECONDS,
-  });
-  return response;
+export async function POST() {
+  return NextResponse.json({ error: "Sign in with an authorized Google account." }, { status: 401 });
 }
 
 export async function DELETE() {

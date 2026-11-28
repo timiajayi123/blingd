@@ -32,20 +32,9 @@ export default function AdminLayout({
           return;
         }
 
-        const legacyPassword = localStorage.getItem('admin_auth');
-        if (legacyPassword && legacyPassword !== '1') {
-          const migratedSession = await fetch('/api/admin/session', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ password: legacyPassword }),
-          });
-          if (migratedSession.ok) {
-            localStorage.setItem('admin_auth', '1');
-            setIsAuthorized(true);
-          } else {
-            localStorage.removeItem('admin_auth');
-          }
-        }
+        localStorage.removeItem('admin_auth');
+        const authError = new URLSearchParams(window.location.search).get('authError');
+        if (authError) toast.error(authError === 'denied' ? 'This Google account is not authorized as an administrator.' : authError === 'configuration' ? 'Google admin access needs configuration.' : 'Google sign-in could not be completed. Please try again.');
       } catch {
         setIsAuthorized(false);
       } finally {
@@ -56,69 +45,41 @@ export default function AdminLayout({
     verifySession();
   }, []);
 
-  const handleLogin = async (pass: string) => {
-    try {
-      const response = await fetch('/api/admin/session', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password: pass }),
-      });
-      if (response.ok) {
-        localStorage.setItem('admin_auth', '1');
-        document.cookie = 'admin_auth=; path=/; max-age=0';
-        document.cookie = 'admin_auth_timestamp=; path=/; max-age=0';
-        setIsAuthorized(true);
-        return;
-      }
-      toast.error("Invalid Access Code");
-    } catch {
-      toast.error("Could not verify access code");
-    }
-  };
-
   if (!isClient || isCheckingAuth) return null;
 
   if (!isAuthorized) {
     return (
-      <div className="min-h-screen bg-black flex items-center justify-center p-6">
+      <div className="relative isolate flex min-h-[100dvh] items-center justify-center overflow-hidden bg-black px-5 py-16 text-white">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(255,255,255,0.08),transparent_65%)]" />
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="max-w-md w-full bg-zinc-900/50 backdrop-blur-2xl border border-white/10 p-10 rounded-[2.5rem] shadow-2xl space-y-8"
+          className="relative w-full max-w-lg border border-white/15 bg-black/70 px-6 py-10 shadow-[0_0_70px_rgba(255,255,255,0.04)] sm:px-12 sm:py-14"
         >
-          <div className="text-center space-y-2">
-            <div className="inline-flex items-center justify-center w-16 h-16 bg-white rounded-2xl mb-4">
-              <LogoSVG color="black" size={48} />
-            </div>
-            <h1 className="text-2xl font-black italic uppercase tracking-tighter text-white">Admin Access</h1>
-            <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-white/30">System_Authorization_Required</p>
+          <div className="text-center">
+            <p className="text-[9px] uppercase tracking-[0.3em] text-white/45" style={{ fontFamily: '"Michroma", sans-serif' }}>Owner access</p>
+            <Link href="/" className="mt-5 block text-3xl tracking-tight sm:text-4xl" style={{ fontFamily: '"Michroma", sans-serif' }}>BLING’D</Link>
+            <img src="/images/visor-loader.png" alt="" className="shop-product-cutout mx-auto my-4 h-32 w-56 object-contain" />
+            <h1 className="text-lg" style={{ fontFamily: '"Michroma", sans-serif' }}>Welcome back.</h1>
+            <p className="mx-auto mt-3 max-w-xs text-sm leading-6 text-white/50">Sign in with your approved Google account to manage the store.</p>
           </div>
 
-          <div className="space-y-4">
-            <input 
-              type="password"
-              placeholder="ENTER ACCESS CODE"
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') handleLogin(e.currentTarget.value);
-              }}
-              className="w-full bg-white/5 border border-white/10 h-14 rounded-2xl px-6 text-center text-xs font-bold uppercase tracking-widest text-white placeholder:text-white/20 focus:outline-none focus:border-white/40 transition-all"
-              autoFocus
-            />
-            <button 
-              onClick={(e) => {
-                const input = e.currentTarget.previousElementSibling as HTMLInputElement;
-                handleLogin(input.value);
-              }}
-              className="w-full bg-white text-black h-14 rounded-2xl font-bold text-[10px] uppercase tracking-[0.2em] hover:bg-zinc-200 transition-all"
+          <div className="mt-8 space-y-4">
+            <a
+              href="/api/admin/google"
+              className="flex h-14 w-full items-center justify-center gap-3 border border-white bg-white text-sm text-black transition hover:bg-zinc-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
             >
-              Verify Identity
-            </button>
+              <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5"><path fill="currentColor" d="M21.6 12.2c0-.7-.1-1.4-.2-2.1H12v4h5.4a4.6 4.6 0 0 1-2 3c-.9.6-2 1-3.4 1a6.1 6.1 0 1 1 4-10.7l3-2.9A10 10 0 1 0 12 22c2.7 0 5-.9 6.7-2.5 1.8-1.7 2.9-4.2 2.9-7.3Z" /></svg>
+              Continue with Google
+            </a>
+            <p className="text-center text-[11px] leading-5 text-white/40">Private access for BLING’D and approved TIMZI owners.</p>
           </div>
           
-          <div className="text-center">
-            <Link href="/" className="text-[10px] font-bold uppercase tracking-widest text-white/20 hover:text-white/60 transition-colors">
+          <div className="mt-9 border-t border-white/10 pt-6 text-center">
+            <Link href="/" className="text-[10px] uppercase tracking-widest text-white/50 hover:text-white transition-colors">
               Return to storefront
             </Link>
+            <p className="mt-6 text-[8px] uppercase tracking-widest text-white/30" style={{ fontFamily: '"Michroma", sans-serif' }}>Powered by TIMZI</p>
           </div>
         </motion.div>
       </div>

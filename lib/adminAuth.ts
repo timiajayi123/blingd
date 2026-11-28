@@ -12,16 +12,22 @@ function getSessionSecret() {
   );
 }
 
+export function isAllowedAdminEmail(email: string) {
+  const approved = ["officialblingd@gmail.com", ...(process.env.ADMIN_GOOGLE_EMAILS || "").split(",")];
+  return approved.map(value => value.trim().toLowerCase()).filter(Boolean).includes(email.trim().toLowerCase());
+}
+
 function signTimestamp(timestamp: string) {
   const secret = getSessionSecret();
   if (!secret) return "";
   return createHmac("sha256", secret)
-    .update(`storefront-admin:${timestamp}`)
+    .update(`storefront-admin-google-v2:${timestamp}`)
     .digest("hex");
 }
 
-export function createAdminSessionToken() {
-  const timestamp = Date.now().toString();
+export function createAdminSessionToken(email: string) {
+  if (!isAllowedAdminEmail(email)) return null;
+  const timestamp = `${Date.now()}:${Buffer.from(email.trim().toLowerCase()).toString("base64url")}`;
   const signature = signTimestamp(timestamp);
   return signature ? `${timestamp}.${signature}` : null;
 }
@@ -31,7 +37,9 @@ export function isValidAdminSessionToken(token?: string | null) {
   const [timestamp, suppliedSignature] = token.split(".");
   if (!timestamp || !suppliedSignature) return false;
 
-  const issuedAt = Number(timestamp);
+  const [issued, encodedEmail] = timestamp.split(":");
+  if (!encodedEmail || !isAllowedAdminEmail(Buffer.from(encodedEmail, "base64url").toString())) return false;
+  const issuedAt = Number(issued);
   if (!Number.isFinite(issuedAt)) return false;
   if (Date.now() - issuedAt > ADMIN_SESSION_SECONDS * 1000) return false;
   if (issuedAt > Date.now() + 60_000) return false;
