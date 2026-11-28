@@ -2,6 +2,26 @@
 
 Admin access uses Appwrite Google OAuth and a server-side email allowlist.
 
+## Vercel environment variables
+
+Set these in the BLING'D Vercel project for Production, then redeploy:
+
+```dotenv
+NEXT_PUBLIC_SITE_URL=https://blingd.ng
+NEXT_PUBLIC_APPWRITE_ENDPOINT=https://fra.cloud.appwrite.io/v1
+NEXT_PUBLIC_APPWRITE_PROJECT=YOUR_BLINGD_APPWRITE_PROJECT_ID
+ADMIN_SESSION_SECRET=YOUR_RANDOM_PRIVATE_SECRET
+APPWRITE_API_KEY=YOUR_SERVER_API_KEY_FOR_ADMIN_DATA
+```
+
+Use the endpoint shown in your Appwrite project if it is in another region.
+`NEXT_PUBLIC_APPWRITE_PROJECT` is the project ID, not the project name or API key.
+Only public configuration uses `NEXT_PUBLIC_`. Never add this prefix to the session secret or API key.
+Generate a private session secret locally with `openssl rand -hex 32` and paste the result directly into Vercel.
+The Google login itself uses the project ID and session secret; the API key is for server-side catalogue and order operations.
+`APPWRITE_PROJECT_ID` and `APPWRITE_PROJECT` are also accepted server-side, but use the same project as `NEXT_PUBLIC_APPWRITE_PROJECT`.
+Google client ID and client secret belong in Appwrite's Google provider settings. Copy the exact redirect URI displayed by Appwrite into the Google Cloud OAuth client.
+
 1. Enable Google under Auth providers in the storefront's Appwrite project and configure its Google OAuth credentials.
 2. Register the production website domain as an Appwrite Web platform. Set `NEXT_PUBLIC_SITE_URL` to that website's canonical origin; admin callbacks use this configured origin.
 3. `officialblingd@gmail.com` and `officialtimzi@gmail.com` are the built-in approved owners. Set `ADMIN_GOOGLE_EMAILS` to any additional approved Google email addresses, separated by commas. Set `ADMIN_SESSION_SECRET` to a private random secret in the deployment environment.
