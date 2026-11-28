@@ -13,7 +13,7 @@ function getSessionSecret() {
 }
 
 export function isAllowedAdminEmail(email: string) {
-  const approved = ["officialblingd@gmail.com", ...(process.env.ADMIN_GOOGLE_EMAILS || "").split(",")];
+  const approved = ["officialblingd@gmail.com", "officialtimzi@gmail.com", ...(process.env.ADMIN_GOOGLE_EMAILS || "").split(",")];
   return approved.map(value => value.trim().toLowerCase()).filter(Boolean).includes(email.trim().toLowerCase());
 }
 
