@@ -1,8 +1,8 @@
-import { Account, Client } from "node-appwrite";
 import { NextRequest, NextResponse } from "next/server";
 import { ADMIN_SESSION_COOKIE, ADMIN_SESSION_SECONDS, createAdminSessionToken, isAllowedAdminEmail, secretsMatch } from "@/lib/adminAuth";
 import { SITE_URL } from "@/lib/siteConfig";
 import { getAdminGoogleConfig } from "@/lib/adminGoogleConfig";
+import { adminAppwriteRequest, adminAuthFailureDetails } from "@/lib/adminAppwriteRequest";
 
 export async function GET(request: NextRequest) {
   const fail = (reason: string) => {
@@ -19,16 +19,18 @@ export async function GET(request: NextRequest) {
   if (!userId || !secret) return fail("oauth_callback");
   const { projectId, endpoint, configured } = getAdminGoogleConfig();
   if (!configured) return fail("configuration");
-  const client = new Client().setEndpoint(endpoint).setProject(projectId).setKey(process.env.APPWRITE_API_KEY!.trim());
-  let account: Account | undefined;
+  let sessionSecret: string | undefined;
   let stage = "session_exchange";
   try {
-    const session = await new Account(client).createSession(userId, secret);
+    const session = await adminAppwriteRequest<{ secret?: string }>(endpoint, projectId, "/account/sessions/token", { key: process.env.APPWRITE_API_KEY!.trim() }, "POST", { userId, secret });
     if (!session.secret) return fail("session_secret");
     // Do not carry the API key into requests that must verify the user's identity.
-    account = new Account(new Client().setEndpoint(endpoint).setProject(projectId).setSession(session.secret));
+    sessionSecret = session.secret;
     stage = "account_check";
-    const [user, currentSession] = await Promise.all([account.get(), account.getSession("current")]);
+    const [user, currentSession] = await Promise.all([
+      adminAppwriteRequest<{ email: string; emailVerification: boolean }>(endpoint, projectId, "/account", { session: sessionSecret }),
+      adminAppwriteRequest<{ provider: string }>(endpoint, projectId, "/account/sessions/current", { session: sessionSecret }),
+    ]);
     if (currentSession.provider !== "google" || !user.emailVerification || !isAllowedAdminEmail(user.email)) return fail("denied");
     const token = createAdminSessionToken(user.email);
     if (!token) return fail("configuration");
@@ -39,10 +41,9 @@ export async function GET(request: NextRequest) {
     response.headers.set("Referrer-Policy", "no-referrer");
     return response;
   } catch (error: unknown) {
-    const failure = error as { code?: unknown; type?: unknown };
-    console.error("Google admin login failed", { stage, code: typeof failure.code === "number" ? failure.code : undefined, type: typeof failure.type === "string" ? failure.type : undefined });
+    console.error("Google admin login failed", { stage, ...adminAuthFailureDetails(error) });
     return fail(stage);
   } finally {
-    await account?.deleteSession("current").catch(() => undefined);
+    if (sessionSecret) await adminAppwriteRequest<void>(endpoint, projectId, "/account/sessions/current", { session: sessionSecret }, "DELETE").catch(() => undefined);
   }
 }
