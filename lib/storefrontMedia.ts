@@ -21,13 +21,13 @@ export type StorefrontMedia = {
 };
 
 export const DEFAULT_STOREFRONT_MEDIA: StorefrontMedia = {
-  homeBackgroundType: "video",
-  homeVideoUrl: getPublicMediaUrl("/placeholder.svg"),
+  homeBackgroundType: "image",
+  homeVideoUrl: "",
   homeVideoFileId: "",
   homePosterUrl: "",
   homeImageUrl: "",
-  shopBackgroundType: "video",
-  shopVideoUrl: getPublicMediaUrl(""),
+  shopBackgroundType: "image",
+  shopVideoUrl: "",
   shopVideoFileId: "",
   shopPosterUrl: "",
   shopImageUrl: "",
@@ -39,7 +39,14 @@ const BACKGROUND_IMAGE_STATE_PREFIX = "storefront-background-image:";
 
 function readBackgroundImageState(value: unknown) {
   if (typeof value !== "string" || !value.startsWith(BACKGROUND_IMAGE_STATE_PREFIX)) {
-    return { backgroundType: "video" as const, imageUrl: "", cartImageUrl: "", headerImageUrl: "", posterUrl: cleanUrl(value) };
+    const legacyPosterUrl = cleanUrl(value);
+    return {
+      backgroundType: legacyPosterUrl ? "video" as const : "image" as const,
+      imageUrl: "",
+      cartImageUrl: "",
+      headerImageUrl: "",
+      posterUrl: legacyPosterUrl,
+    };
   }
 
   try {
@@ -52,7 +59,7 @@ function readBackgroundImageState(value: unknown) {
       posterUrl: "",
     };
   } catch {
-    return { backgroundType: "video" as const, imageUrl: "", cartImageUrl: "", headerImageUrl: "", posterUrl: "" };
+    return { backgroundType: "image" as const, imageUrl: "", cartImageUrl: "", headerImageUrl: "", posterUrl: "" };
   }
 }
 
