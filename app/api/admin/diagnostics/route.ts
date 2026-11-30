@@ -13,7 +13,7 @@ export async function GET(request: Request) {
   const missing = getMissingServerAppwriteConfig();
   if (missing.length) return NextResponse.json({ ok: false, missing, message: `Missing Vercel Production settings: ${missing.join(", ")}. Add them and redeploy.` }, { headers });
   const config = getServerAppwriteConfig();
-  const collectionId = process.env.APPWRITE_CATEGORIES_COLLECTION_ID || process.env.NEXT_PUBLIC_APPWRITE_CATEGORIES_COLLECTION_ID || "storefront_categories";
+  const collectionId = process.env.APPWRITE_CATEGORIES_COLLECTION_ID || process.env.NEXT_PUBLIC_APPWRITE_CATEGORIES_COLLECTION_ID || "blingd_categories";
   try {
     await serverDatabase.listDocuments(config.databaseId, collectionId, [Query.limit(1)]);
     return NextResponse.json({ ok: true, missing: [], message: "Appwrite project, API key, database, category collection, and category read access work. Creating categories also requires documents.write permission and fields matching the collection schema; this check does not write test records." }, { headers });
@@ -22,7 +22,7 @@ export async function GET(request: Request) {
     const hints: Record<string, string> = {
       project_not_found: "The project ID or regional endpoint is incorrect. Check APPWRITE_PROJECT_ID and APPWRITE_ENDPOINT.",
       database_not_found: "The database ID is incorrect. Check APPWRITE_DATABASE_ID.",
-      collection_not_found: "The categories collection does not exist at that ID. Set APPWRITE_CATEGORIES_COLLECTION_ID to its actual ID; the default is storefront_categories.",
+      collection_not_found: "The BLINGD categories collection was not found. Set APPWRITE_CATEGORIES_COLLECTION_ID to blingd_categories.",
       general_unauthorized_scope: "The server API key lacks the required scope. Category loading needs documents.read; creating categories needs documents.write. Use a key from this Appwrite project.",
       user_unauthorized: "Appwrite rejected the server API key. Check APPWRITE_API_KEY belongs to the selected project and is active.",
       project_key_expired: "APPWRITE_API_KEY has expired. Replace it securely in Vercel Production and redeploy.",

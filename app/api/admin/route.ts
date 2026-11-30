@@ -12,7 +12,7 @@ import { sendOrderConfirmationEmail } from "@/lib/orderConfirmationEmail";
 
 const { apiKey: API_KEY, databaseId: DATABASE_ID, projectId: PROJECT_ID } = getServerAppwriteConfig();
 const PRODUCTS_COLLECTION_ID =
-  process.env.APPWRITE_PRODUCTS_COLLECTION_ID || process.env.APPWRITE_PRODUCT_COLLECTION_ID || process.env.NEXT_PUBLIC_APPWRITE_PRODUCT_COLLECTION_ID || "storefront_products";
+  process.env.APPWRITE_PRODUCTS_COLLECTION_ID || process.env.APPWRITE_PRODUCT_COLLECTION_ID || process.env.NEXT_PUBLIC_APPWRITE_PRODUCT_COLLECTION_ID || "blingd_products";
 const ORDERS_COLLECTION_ID =
   process.env.APPWRITE_ORDER_COLLECTION_ID || process.env.APPWRITE_ORDERS_COLLECTION_ID || process.env.NEXT_PUBLIC_APPWRITE_ORDER_COLLECTION_ID || "storefront_orders";
 const SETTINGS_COLLECTION_ID =
@@ -20,7 +20,7 @@ const SETTINGS_COLLECTION_ID =
   "storefront_settings";
 const CATEGORIES_COLLECTION_ID =
   process.env.APPWRITE_CATEGORIES_COLLECTION_ID || process.env.NEXT_PUBLIC_APPWRITE_CATEGORIES_COLLECTION_ID ||
-  "storefront_categories";
+  "blingd_categories";
 const DELIVERY_COLLECTION_ID =
   process.env.APPWRITE_DELIVERY_COLLECTION_ID ||
   process.env.NEXT_PUBLIC_APPWRITE_DELIVERY_COLLECTION_ID ||

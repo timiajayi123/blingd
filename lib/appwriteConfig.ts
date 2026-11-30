@@ -5,7 +5,7 @@ import { Client, Databases, Account, Teams, Storage, ID, OAuthProvider } from "a
 // Initialize Appwrite client
 const client = new Client()
   .setEndpoint(process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT || "https://fra.cloud.appwrite.io/v1")
-  .setProject(process.env.NEXT_PUBLIC_APPWRITE_PROJECT || "unconfigured_source_project");
+  .setProject(process.env.NEXT_PUBLIC_APPWRITE_PROJECT || "6abbe74100349fb57ed4");
 
 // Appwrite services
 export const account = new Account(client);
@@ -20,18 +20,18 @@ export { ID };
 // ✅ Config object for all Appwrite IDs
 export const Config = {
   endpoint: process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT || "https://fra.cloud.appwrite.io/v1",
-  databaseId: process.env.APPWRITE_DATABASE_ID || process.env.NEXT_PUBLIC_APPWRITE_DATABASE_ID || "unconfigured_source_database",
+  databaseId: process.env.APPWRITE_DATABASE_ID || process.env.NEXT_PUBLIC_APPWRITE_DATABASE_ID || "timzi_hub",
   userCollectionId: "",
   activityCollectionId: process.env.NEXT_PUBLIC_APPWRITE_ACTIVITY_COLLECTION_ID || "useractivity",
-  productsCollectionId: process.env.APPWRITE_PRODUCTS_COLLECTION_ID || process.env.APPWRITE_PRODUCT_COLLECTION_ID || process.env.NEXT_PUBLIC_APPWRITE_PRODUCT_COLLECTION_ID || "storefront_products",
+  productsCollectionId: process.env.APPWRITE_PRODUCTS_COLLECTION_ID || process.env.APPWRITE_PRODUCT_COLLECTION_ID || process.env.NEXT_PUBLIC_APPWRITE_PRODUCT_COLLECTION_ID || "blingd_products",
   ordersCollectionId: process.env.NEXT_PUBLIC_APPWRITE_ORDER_COLLECTION_ID || process.env.APPWRITE_ORDER_COLLECTION_ID || process.env.APPWRITE_ORDERS_COLLECTION_ID || "storefront_orders",
   settingsCollectionId: process.env.NEXT_PUBLIC_APPWRITE_SETTINGS_COLLECTION_ID || process.env.APPWRITE_SETTINGS_COLLECTION_ID || "storefront_settings",
-  categoriesCollectionId: process.env.APPWRITE_CATEGORIES_COLLECTION_ID || process.env.NEXT_PUBLIC_APPWRITE_CATEGORIES_COLLECTION_ID || "storefront_categories",
+  categoriesCollectionId: process.env.APPWRITE_CATEGORIES_COLLECTION_ID || process.env.NEXT_PUBLIC_APPWRITE_CATEGORIES_COLLECTION_ID || "blingd_categories",
   deliveryCollectionId: process.env.APPWRITE_DELIVERY_COLLECTION_ID || process.env.NEXT_PUBLIC_APPWRITE_DELIVERY_COLLECTION_ID || "storefront_delivery",
   dropsCollectionId: process.env.APPWRITE_DROPS_COLLECTION_ID || process.env.NEXT_PUBLIC_APPWRITE_DROPS_COLLECTION_ID || "storefront_drops",
   billingCollectionId: process.env.APPWRITE_BILLING_COLLECTION_ID || "storefront_billing_services",
   bucketId: process.env.NEXT_PUBLIC_APPWRITE_BUCKET_ID || "storefront_media",
-  projectId: process.env.NEXT_PUBLIC_APPWRITE_PROJECT || "unconfigured_source_project",
+  projectId: process.env.NEXT_PUBLIC_APPWRITE_PROJECT || "6abbe74100349fb57ed4",
   favoritesCollectionId: "",
   messagesCollectionId: process.env.NEXT_PUBLIC_APPWRITE_MESSAGES_COLLECTION_ID || "",
   couponsCollectionId: process.env.NEXT_PUBLIC_APPWRITE_COUPONS_COLLECTION_ID || "",
