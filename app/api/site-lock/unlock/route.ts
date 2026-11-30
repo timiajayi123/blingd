@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { Client, Databases } from 'node-appwrite';
 import { Config } from '@/lib/appwriteConfig';
+import { serverDatabase } from '@/lib/serverAppwrite';
 import { createSiteLockToken, passwordsMatch, SITE_LOCK_COOKIE, SITE_LOCK_SESSION_SECONDS } from '@/lib/siteLockAuth';
 
 export const dynamic = 'force-dynamic';
@@ -8,12 +8,9 @@ export const dynamic = 'force-dynamic';
 export async function POST(request: NextRequest) {
   try {
     const { password = '' } = await request.json();
-    const client = new Client()
-      .setEndpoint(Config.endpoint)
-      .setProject(Config.projectId)
-      .setKey(process.env.APPWRITE_API_KEY || '');
-    const databases = new Databases(client);
-    const settings: any = await databases.getDocument(
+    // Use the same server Appwrite client as the lock-status route. This keeps
+    // the password check on the BLING'D Hub configuration in every deployment.
+    const settings: any = await serverDatabase.getDocument(
       Config.databaseId,
       Config.settingsCollectionId,
       'global_settings'
