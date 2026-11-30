@@ -8,10 +8,12 @@ import { toast } from 'sonner';
 import Image from 'next/image';
 import { getImageUrl } from '@/lib/getImageUrl';
 import { uploadAdminMedia } from '@/lib/imagekitUpload';
+import AdminDataDiagnostics from '@/components/admin/AdminDataDiagnostics';
 
 export default function NewCategoryPage() {
   const router = useRouter();
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
   const [uploading, setUploading] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
@@ -49,6 +51,7 @@ export default function NewCategoryPage() {
 
     try {
       setSaving(true);
+      setError('');
       const response = await fetch('/api/admin', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -68,6 +71,7 @@ export default function NewCategoryPage() {
       router.push('/admin/categories');
     } catch (err: any) {
       console.error(err);
+      setError(err.message || 'Failed to create category');
       toast.error(`Error: ${err.message}`);
     } finally {
       setSaving(false);
@@ -86,6 +90,8 @@ export default function NewCategoryPage() {
         </div>
       </header>
 
+      {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{error}</p>}
+      <AdminDataDiagnostics />
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
         <div className="lg:col-span-1 space-y-8">
           <div className="space-y-4">

@@ -7,11 +7,13 @@ import { toast } from 'sonner';
 import { getImageUrl } from '@/lib/getImageUrl';
 import Image from 'next/image';
 import AdminPageLoader from '@/components/admin/AdminPageLoader';
+import AdminDataDiagnostics from '@/components/admin/AdminDataDiagnostics';
 
 export default function CategoriesPage() {
   const [categories, setCategories] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     fetchCategories();
@@ -20,6 +22,7 @@ export default function CategoriesPage() {
   const fetchCategories = async () => {
     try {
       setLoading(true);
+      setError('');
       const response = await fetch('/api/admin', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -29,13 +32,13 @@ export default function CategoriesPage() {
         }),
       });
 
-      if (!response.ok) throw new Error('Failed to fetch categories');
-
       const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Failed to fetch categories');
       setCategories(data.documents || []);
     } catch (err: any) {
       console.error(err);
-      toast.error('Failed to load categories');
+      setError(err.message || 'Failed to load categories');
+      toast.error(err.message || 'Failed to load categories');
     } finally {
       setLoading(false);
     }
@@ -56,13 +59,17 @@ export default function CategoriesPage() {
         }),
       });
 
-      if (!response.ok) throw new Error('Failed to delete category');
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.error || 'Failed to delete category');
+      }
 
       toast.success('Category deleted');
       fetchCategories();
     } catch (err: any) {
       console.error(err);
-      toast.error('Failed to delete category');
+      setError(err.message || 'Failed to delete category');
+      toast.error(err.message || 'Failed to delete category');
     } finally {
       setDeletingId(null);
     }
@@ -90,7 +97,10 @@ export default function CategoriesPage() {
         </Link>
       </header>
 
-      {categories.length === 0 ? (
+      {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{error}</p>}
+      <AdminDataDiagnostics />
+      {error && <button type="button" onClick={fetchCategories} className="text-sm underline">Retry loading categories</button>}
+      {!error && categories.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-24 gap-6">
           <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-300">No categories found</p>
           <Link href="/admin/categories/new" className="text-[10px] font-bold uppercase tracking-widest text-black underline decoration-zinc-200 underline-offset-4">

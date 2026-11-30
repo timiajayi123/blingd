@@ -7,3 +7,12 @@ export function getServerAppwriteConfig() {
     apiKey: first(process.env.APPWRITE_API_KEY),
   };
 }
+
+export function getMissingServerAppwriteConfig() {
+  const config = getServerAppwriteConfig();
+  return [
+    ...(!config.projectId ? ["APPWRITE_PROJECT_ID (or NEXT_PUBLIC_APPWRITE_PROJECT)"] : []),
+    ...(!config.databaseId ? ["APPWRITE_DATABASE_ID (or NEXT_PUBLIC_APPWRITE_DATABASE_ID)"] : []),
+    ...(!config.apiKey ? ["APPWRITE_API_KEY"] : []),
+  ];
+}

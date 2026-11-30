@@ -9,6 +9,7 @@ import Image from 'next/image';
 import { getImageUrl } from '@/lib/getImageUrl';
 import { uploadAdminMedia } from '@/lib/imagekitUpload';
 import AdminPageLoader from '@/components/admin/AdminPageLoader';
+import AdminDataDiagnostics from '@/components/admin/AdminDataDiagnostics';
 
 export default function EditCategoryPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = React.use(params);
@@ -16,6 +17,7 @@ export default function EditCategoryPage({ params }: { params: Promise<{ id: str
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState('');
   const [formData, setFormData] = useState({
     name: '',
     description: '',
@@ -30,6 +32,7 @@ export default function EditCategoryPage({ params }: { params: Promise<{ id: str
   const fetchCategory = async () => {
     try {
       setLoading(true);
+      setError('');
       const response = await fetch('/api/admin', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -40,8 +43,8 @@ export default function EditCategoryPage({ params }: { params: Promise<{ id: str
         }),
       });
 
-      if (!response.ok) throw new Error('Failed to fetch category');
       const doc = await response.json();
+      if (!response.ok) throw new Error(doc.error || 'Failed to fetch category');
 
       setFormData({
         name: doc.name || '',
@@ -51,7 +54,8 @@ export default function EditCategoryPage({ params }: { params: Promise<{ id: str
       });
     } catch (err: any) {
       console.error(err);
-      toast.error('Failed to load category');
+      setError(err.message || 'Failed to load category');
+      toast.error(err.message || 'Failed to load category');
     } finally {
       setLoading(false);
     }
@@ -86,6 +90,7 @@ export default function EditCategoryPage({ params }: { params: Promise<{ id: str
 
     try {
       setSaving(true);
+      setError('');
       const response = await fetch('/api/admin', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -107,6 +112,7 @@ export default function EditCategoryPage({ params }: { params: Promise<{ id: str
     } catch (err: any) {
       console.error(err);
       toast.error(`Error: ${err.message}`);
+      setError(err.message || 'Failed to update category');
     } finally {
       setSaving(false);
     }
@@ -128,6 +134,8 @@ export default function EditCategoryPage({ params }: { params: Promise<{ id: str
         </div>
       </header>
 
+      {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{error}</p>}
+      <AdminDataDiagnostics />
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
         <div className="lg:col-span-1 space-y-8">
           <div className="space-y-4">

@@ -135,12 +135,12 @@ export async function POST(req: Request) {
     console.log("🔑 API Key Check (length):", API_KEY ? API_KEY.length : 0);
 
     if (!API_KEY || !DATABASE_ID || !PROJECT_ID) {
-      console.error("❌ FATAL: APPWRITE_API_KEY IS MISSING!");
+      console.error("Admin Appwrite configuration is incomplete");
       return NextResponse.json(
         {
           error:
             `Admin configuration is missing: ${[!API_KEY && "APPWRITE_API_KEY", !DATABASE_ID && "APPWRITE_DATABASE_ID", !PROJECT_ID && "APPWRITE_PROJECT_ID"].filter(Boolean).join(", ")}. Configure the Production environment and redeploy.`,
-          audit: { step: 1, status: "FAILED", details: "No API key provided" },
+          missing: [!API_KEY && "APPWRITE_API_KEY", !DATABASE_ID && "APPWRITE_DATABASE_ID", !PROJECT_ID && "APPWRITE_PROJECT_ID"].filter(Boolean),
         },
         { status: 500 },
       );
@@ -683,7 +683,9 @@ export async function POST(req: Request) {
     logFullError(error);
     return NextResponse.json(
       {
-        error: typeof error.code === "number" && error.code === 404
+        error: error.type === "document_invalid_structure" && typeof error.message === "string"
+          ? `Appwrite collection schema mismatch: ${error.message}`
+          : typeof error.code === "number" && error.code === 404
           ? "Appwrite database, collection, or record was not found. Check the configured database and collection IDs."
           : error.code === 401 || error.code === 403
             ? "Appwrite rejected the server data request. Check the API key's database read/write permissions and project."
