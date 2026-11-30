@@ -28,6 +28,8 @@ export default function SiteLockWrapper({ children }: { children: React.ReactNod
     process.env.NODE_ENV === "production" && !isAdminRoute ? "checking" : "unlocked"
   );
   const [unlockAt, setUnlockAt] = useState<string | null>(null);
+  const [siteLockHeading, setSiteLockHeading] = useState("BLING'D IS COMING SOON");
+  const [siteLockDescription, setSiteLockDescription] = useState("The next BLING'D drop unlocks when the countdown reaches zero.");
   const [timeLeft, setTimeLeft] = useState<{ days: number; hours: number; minutes: number; seconds: number } | null>(null);
   const [password, setPassword] = useState("");
   const [showPasswordForm, setShowPasswordForm] = useState(false);
@@ -75,6 +77,8 @@ export default function SiteLockWrapper({ children }: { children: React.ReactNod
         }
         wasLockedRef.current = nextLocked;
         setUnlockAt(settings.unlockAt || null);
+        setSiteLockHeading(settings.siteLockHeading || "BLING'D IS COMING SOON");
+        setSiteLockDescription(settings.siteLockDescription || "The next BLING'D drop unlocks when the countdown reaches zero.");
         setStatus(nextLocked ? "locked" : "unlocked");
       } catch (checkError) {
         console.error("Site lock check failed; using the last known state:", checkError);
@@ -189,9 +193,9 @@ export default function SiteLockWrapper({ children }: { children: React.ReactNod
       >
         <img src={getPublicMediaUrl("/placeholder.svg")} alt="BLING’D" className="mx-auto h-auto w-28 sm:w-36" />
         <h1 className="mx-auto mt-7 w-fit bg-white px-5 py-2 text-xl font-black uppercase tracking-[0.16em] text-black sm:px-7 sm:text-3xl">
-          BLACK FRIDAY SALE
+          {siteLockHeading}
         </h1>
-        <p className="mx-auto mt-4 max-w-md text-sm leading-6 text-white/50">The next drop unlocks when the countdown reaches zero.</p>
+        <p className="mx-auto mt-4 max-w-md text-sm leading-6 text-white/50">{siteLockDescription}</p>
 
         {timeLeft && (
           <div className="mx-auto mt-9 grid max-w-2xl grid-cols-4 gap-2 sm:gap-4" aria-label="Time until site unlocks">

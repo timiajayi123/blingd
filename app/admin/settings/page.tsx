@@ -113,6 +113,8 @@ export default function AdminSettings() {
   const [isLocked, setIsLocked] = useState(false);
   const [unlockAt, setUnlockAt] = useState("");
   const [lockPassword, setLockPassword] = useState("shealteredherego");
+  const [siteLockHeading, setSiteLockHeading] = useState("BLING'D IS COMING SOON");
+  const [siteLockDescription, setSiteLockDescription] = useState("The next BLING'D drop unlocks when the countdown reaches zero.");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [lockSaving, setLockSaving] = useState(false);
@@ -156,6 +158,8 @@ export default function AdminSettings() {
               : ""
           );
           setLockPassword(settings.lockPassword || "shealteredherego");
+          setSiteLockHeading(settings.siteLockHeading || "BLING'D IS COMING SOON");
+          setSiteLockDescription(settings.siteLockDescription || "The next BLING'D drop unlocks when the countdown reaches zero.");
           setMedia({
             homeBackgroundType: homeImageState.backgroundType,
             homeVideoUrl: getOriginalVideoUrl(settings.homeVideoUrl || defaultMedia.homeVideoUrl),
@@ -343,6 +347,8 @@ export default function AdminSettings() {
         isLocked,
         unlockAt: unlockAt ? new Date(unlockAt).toISOString() : null,
         lockPassword,
+        siteLockHeading: siteLockHeading.trim() || "BLING'D IS COMING SOON",
+        siteLockDescription: siteLockDescription.trim() || "The next BLING'D drop unlocks when the countdown reaches zero.",
       };
 
       let response = await fetch("/api/admin", {
@@ -788,6 +794,21 @@ export default function AdminSettings() {
               Admin unlock password
             </p>
           </div>
+        </div>
+
+        <div className="grid gap-5 border-t border-zinc-100 pt-8">
+          <div>
+            <h3 className="font-semibold">Locked-page copy</h3>
+            <p className="mt-1 text-xs text-zinc-400">This content belongs only to BLING'D in TIMZI HUB.</p>
+          </div>
+          <label className="space-y-2">
+            <span className="text-xs uppercase tracking-widest text-zinc-500">Heading</span>
+            <input value={siteLockHeading} maxLength={160} onChange={(event) => setSiteLockHeading(event.target.value)} className="h-12 w-full rounded-xl border border-zinc-200 bg-white px-4 shadow-sm outline-none focus:ring-2 focus:ring-black/10" />
+          </label>
+          <label className="space-y-2">
+            <span className="text-xs uppercase tracking-widest text-zinc-500">Description</span>
+            <textarea value={siteLockDescription} maxLength={500} rows={3} onChange={(event) => setSiteLockDescription(event.target.value)} className="w-full rounded-xl border border-zinc-200 bg-white px-4 py-3 shadow-sm outline-none focus:ring-2 focus:ring-black/10" />
+          </label>
         </div>
 
         {/* SAVE BUTTON */}
