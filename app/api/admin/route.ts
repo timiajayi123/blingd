@@ -15,9 +15,12 @@ const PRODUCTS_COLLECTION_ID =
   process.env.APPWRITE_PRODUCTS_COLLECTION_ID || process.env.APPWRITE_PRODUCT_COLLECTION_ID || process.env.NEXT_PUBLIC_APPWRITE_PRODUCT_COLLECTION_ID || "blingd_products";
 const ORDERS_COLLECTION_ID =
   process.env.APPWRITE_ORDER_COLLECTION_ID || process.env.APPWRITE_ORDERS_COLLECTION_ID || process.env.NEXT_PUBLIC_APPWRITE_ORDER_COLLECTION_ID || "storefront_orders";
+const configuredSettingsCollectionId =
+  process.env.APPWRITE_SETTINGS_COLLECTION_ID || process.env.NEXT_PUBLIC_APPWRITE_SETTINGS_COLLECTION_ID;
 const SETTINGS_COLLECTION_ID =
-  process.env.APPWRITE_SETTINGS_COLLECTION_ID || process.env.NEXT_PUBLIC_APPWRITE_SETTINGS_COLLECTION_ID ||
-  "storefront_settings";
+  configuredSettingsCollectionId && configuredSettingsCollectionId !== "storefront_settings"
+    ? configuredSettingsCollectionId
+    : "blingd_settings";
 const CATEGORIES_COLLECTION_ID =
   process.env.APPWRITE_CATEGORIES_COLLECTION_ID || process.env.NEXT_PUBLIC_APPWRITE_CATEGORIES_COLLECTION_ID ||
   "blingd_categories";

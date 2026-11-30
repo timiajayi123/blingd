@@ -803,3 +803,9 @@ body:has(.blank-homepage) .scanlines {
 .hide-scrollbar::-webkit-scrollbar, .no-scrollbar::-webkit-scrollbar {
   display: none; /* WebKit */
 }
+
+/* BLING'D admin readability: regular interface copy is black on light panels. */
+.blingd-admin [class*="text-zinc-"],
+.blingd-admin [class*="text-gray-"] {
+  color: #000 !important;
+}

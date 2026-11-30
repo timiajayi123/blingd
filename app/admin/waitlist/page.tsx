@@ -52,7 +52,6 @@ export default function WaitlistPage() {
     <main className="mx-auto max-w-7xl p-5 text-black md:p-10">
       <header className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-[10px] font-black uppercase tracking-[.22em] text-zinc-500">Customer communication</p>
           <h1 className="mt-2 text-4xl font-black tracking-tight text-black">Waitlist</h1>
           <p className="mt-2 text-sm text-zinc-600">People who joined BLING’D from the locked storefront using Google.</p>
         </div>

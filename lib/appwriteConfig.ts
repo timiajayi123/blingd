@@ -17,6 +17,10 @@ export const IDHelper = ID; // avoids naming conflicts
 export const OAuth = OAuthProvider;
 export { ID };
 
+const configuredSettingsCollectionId =
+  process.env.NEXT_PUBLIC_APPWRITE_SETTINGS_COLLECTION_ID ||
+  process.env.APPWRITE_SETTINGS_COLLECTION_ID;
+
 // ✅ Config object for all Appwrite IDs
 export const Config = {
   endpoint: process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT || "https://fra.cloud.appwrite.io/v1",
@@ -25,7 +29,11 @@ export const Config = {
   activityCollectionId: process.env.NEXT_PUBLIC_APPWRITE_ACTIVITY_COLLECTION_ID || "useractivity",
   productsCollectionId: process.env.APPWRITE_PRODUCTS_COLLECTION_ID || process.env.APPWRITE_PRODUCT_COLLECTION_ID || process.env.NEXT_PUBLIC_APPWRITE_PRODUCT_COLLECTION_ID || "blingd_products",
   ordersCollectionId: process.env.NEXT_PUBLIC_APPWRITE_ORDER_COLLECTION_ID || process.env.APPWRITE_ORDER_COLLECTION_ID || process.env.APPWRITE_ORDERS_COLLECTION_ID || "storefront_orders",
-  settingsCollectionId: process.env.NEXT_PUBLIC_APPWRITE_SETTINGS_COLLECTION_ID || process.env.APPWRITE_SETTINGS_COLLECTION_ID || "storefront_settings",
+  // `storefront_settings` was used by the old template, not BLING'D.
+  settingsCollectionId:
+    configuredSettingsCollectionId && configuredSettingsCollectionId !== "storefront_settings"
+      ? configuredSettingsCollectionId
+      : "blingd_settings",
   categoriesCollectionId: process.env.APPWRITE_CATEGORIES_COLLECTION_ID || process.env.NEXT_PUBLIC_APPWRITE_CATEGORIES_COLLECTION_ID || "blingd_categories",
   deliveryCollectionId: process.env.APPWRITE_DELIVERY_COLLECTION_ID || process.env.NEXT_PUBLIC_APPWRITE_DELIVERY_COLLECTION_ID || "storefront_delivery",
   dropsCollectionId: process.env.APPWRITE_DROPS_COLLECTION_ID || process.env.NEXT_PUBLIC_APPWRITE_DROPS_COLLECTION_ID || "storefront_drops",

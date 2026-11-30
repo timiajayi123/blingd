@@ -374,7 +374,10 @@ export default function AdminSettings() {
         });
       }
 
-      if (!response.ok) throw new Error("Save failed");
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.error || "Save failed");
+      }
 
       toast.success("Settings updated successfully");
     } catch (err: any) {

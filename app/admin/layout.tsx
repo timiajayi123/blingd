@@ -133,7 +133,7 @@ export default function AdminLayout({
   ];
 
   return (
-    <div className="min-h-screen bg-[#fcfcfc] text-black flex flex-col lg:flex-row font-sans">
+    <div className="blingd-admin min-h-screen bg-[#fcfcfc] text-black flex flex-col lg:flex-row font-sans">
       {/* Sidebar - Desktop */}
       <aside className="hidden lg:flex w-72 bg-white border-r border-zinc-100 flex-col fixed inset-y-0 shadow-sm">
         <div className="p-10">
