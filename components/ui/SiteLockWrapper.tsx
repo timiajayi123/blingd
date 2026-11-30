@@ -184,7 +184,7 @@ export default function SiteLockWrapper({ children }: { children: React.ReactNod
   }
 
   return (
-    <main className="fixed inset-0 z-[9999] isolate flex min-h-[100dvh] items-start justify-center overflow-y-auto bg-black px-5 py-8 text-white sm:px-8">
+    <main className="site-lock-screen fixed inset-0 z-[9999] isolate flex min-h-[100dvh] items-start justify-center overflow-y-auto bg-black px-5 py-8 text-white sm:px-8">
       <motion.section
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
@@ -192,7 +192,7 @@ export default function SiteLockWrapper({ children }: { children: React.ReactNod
         className="my-auto w-full max-w-3xl text-center"
       >
         <img src={getPublicMediaUrl("/placeholder.svg")} alt="BLING’D" className="mx-auto h-auto w-28 sm:w-36" />
-        <h1 className="mx-auto mt-7 w-fit bg-white px-5 py-2 text-xl font-black uppercase tracking-[0.16em] text-black sm:px-7 sm:text-3xl">
+        <h1 className="mx-auto mt-7 w-fit px-5 py-2 text-xl font-black uppercase tracking-[0.16em] text-white sm:px-7 sm:text-3xl">
           {siteLockHeading}
         </h1>
         <p className="mx-auto mt-4 max-w-md text-sm leading-6 text-white/50">{siteLockDescription}</p>
