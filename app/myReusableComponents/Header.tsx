@@ -109,7 +109,7 @@ const Header = () => {
             <Link href="/" className="flex items-center gap-2 group relative">
               <div className="flex items-center justify-center group-hover:translate-x-1 group-hover:translate-y-1 transition-all duration-300">
                 <img
-                  src={getPublicMediaUrl("/placeholder.svg")}
+                  src={getPublicMediaUrl("/blingd-logo.png")}
                   alt="BLING’D"
                   style={{
                     width: scrolled ? "40px" : "64px",

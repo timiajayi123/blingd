@@ -9,8 +9,8 @@ self.addEventListener('push', (event) => {
   const title = payload.title || 'BLING’D Admin';
   const options = {
     body: payload.body || 'You have a new admin notification.',
-    icon: payload.icon || '/placeholder.svg',
-    badge: payload.badge || '/placeholder.svg',
+    icon: payload.icon || '/blingd-icon.png',
+    badge: payload.badge || '/blingd-icon.png',
     data: { url: payload.url || '/admin' },
     tag: payload.tag || undefined,
     renotify: Boolean(payload.renotify),

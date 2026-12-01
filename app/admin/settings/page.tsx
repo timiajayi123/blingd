@@ -59,7 +59,7 @@ const defaultMedia: StorefrontMediaState = {
   shopImageUrl: "",
   cartBackgroundType: "image",
   cartImageUrl: "",
-  headerImageUrl: getPublicMediaUrl("/placeholder.svg"),
+  headerImageUrl: getPublicMediaUrl("/blingd-logo.png"),
 };
 
 const BACKGROUND_IMAGE_STATE_PREFIX = "storefront-background-image:";

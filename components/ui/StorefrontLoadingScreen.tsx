@@ -51,7 +51,7 @@ const StorefrontLoadingScreen = ({ onComplete, whiteBackground = false, transpar
           <div className="flex items-center overflow-visible w-full justify-center">
             <div className="flex items-center flex-nowrap overflow-visible pr-2 md:pr-8 min-w-[1ch]">
               <motion.img
-                src={getPublicMediaUrl("/placeholder.svg")}
+                src={getPublicMediaUrl("/blingd-logo.png")}
                 alt="Loading..."
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ 

@@ -88,7 +88,7 @@ const StorefrontLogoLoader = ({ onComplete }: { onComplete?: () => void }) => {
         >
           {/* Main Base Logo */}
           <Image
-            src={getPublicMediaUrl("/placeholder.svg")}
+            src={getPublicMediaUrl("/blingd-logo.png")}
             alt="BLING’D"
             fill
             className="object-contain drop-shadow-[0_0_40px_rgba(255,255,255,0.1)]"
@@ -115,7 +115,7 @@ const StorefrontLogoLoader = ({ onComplete }: { onComplete?: () => void }) => {
             className="absolute inset-0 z-10 pointer-events-none"
           >
             <Image
-              src={getPublicMediaUrl("/placeholder.svg")}
+              src={getPublicMediaUrl("/blingd-logo.png")}
               alt=""
               fill
               className="object-contain"
@@ -142,7 +142,7 @@ const StorefrontLogoLoader = ({ onComplete }: { onComplete?: () => void }) => {
             className="absolute inset-0 z-20 pointer-events-none"
           >
             <Image
-              src={getPublicMediaUrl("/placeholder.svg")}
+              src={getPublicMediaUrl("/blingd-logo.png")}
               alt=""
               fill
               className="object-contain"

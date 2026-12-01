@@ -4,7 +4,7 @@ import { serverDatabase } from '@/lib/serverAppwrite';
 
 const databaseId = process.env.APPWRITE_DATABASE_ID || process.env.NEXT_PUBLIC_APPWRITE_DATABASE_ID || 'unconfigured_source_database';
 const collectionId = process.env.APPWRITE_ADMIN_PUSH_COLLECTION_ID || 'storefront_admin_push_subscriptions';
-const defaultIcon = '/placeholder.svg';
+const defaultIcon = '/blingd-icon.png';
 
 type PushPayload = {
   title: string;

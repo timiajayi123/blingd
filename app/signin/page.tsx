@@ -55,7 +55,7 @@ export default function SignInPage() {
       {/* MOBILE BACKGROUND (Absolute) */}
       <div className="absolute inset-0 lg:hidden z-0">
          <Image 
-           src={getPublicMediaUrl("/placeholder.svg")}
+           src={getPublicMediaUrl("/blingd-logo.png")}
            alt="Background" 
            fill 
            className="object-cover"
@@ -174,7 +174,7 @@ export default function SignInPage() {
           className="absolute inset-0"
         >
           <img
-            src={getPublicMediaUrl("/placeholder.svg")}
+            src={getPublicMediaUrl("/blingd-logo.png")}
             alt="Sign In Banner"
             className="w-full h-full object-cover"
           />

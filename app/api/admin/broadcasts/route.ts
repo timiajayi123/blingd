@@ -6,13 +6,13 @@ import { getResend } from "@/lib/resend";
 import { parseOrderPayload } from "@/lib/orderPayload";
 import { serverDatabase } from "@/lib/serverAppwrite";
 import { Config } from "@/lib/appwriteConfig";
+import { SITE_LOGO_URL, SITE_URL } from "@/lib/siteConfig";
 import { getImageUrl } from "@/lib/getImageUrl";
 import { loadStorefrontWaitlist } from "@/lib/storefrontWaitlist";
 
 export const runtime = "nodejs";
 
-const SITE_URL = "https://example.com";
-const EMAIL_LOGO_URL = `${SITE_URL}/placeholder.svg`;
+const EMAIL_LOGO_URL = new URL(SITE_LOGO_URL, `${SITE_URL}/`).toString();
 
 const SENDERS = {
   orders: {

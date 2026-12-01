@@ -7,7 +7,7 @@ export const LogoSVG = memo(({ color = "white", size = 40, className = "" }: { c
     style={{ width: size, height: 'auto', minHeight: size }}
   >
     <img 
-      src={getPublicMediaUrl("/placeholder.svg")}
+      src={getPublicMediaUrl("/blingd-logo.png")}
       alt="BLING’D Logo" 
       style={{ 
         width: '100%', 

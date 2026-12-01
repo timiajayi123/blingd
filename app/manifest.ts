@@ -12,8 +12,8 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: '#000000',
     icons: [
       {
-        src: '/blingd-icon.png',
-        sizes: '223x223',
+        src: '/favicon-192.png',
+        sizes: '192x192',
         type: 'image/png',
       },
     ],

@@ -14,6 +14,7 @@ import {
   SITE_DESCRIPTION,
   SITE_LOGO_URL,
   SITE_NAME,
+  SITE_SOCIAL_IMAGE_URL,
   SITE_URL,
   SUPPORT_PHONE,
 } from "@/lib/siteConfig";
@@ -54,9 +55,9 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     images: [
       {
-        url: SITE_LOGO_URL,
-        width: 1536,
-        height: 1536,
+        url: SITE_SOCIAL_IMAGE_URL,
+        width: 1200,
+        height: 630,
         alt: `${SITE_NAME} logo`,
       },
     ],
@@ -67,7 +68,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: SITE_NAME,
     description: SITE_DESCRIPTION,
-    images: [SITE_LOGO_URL],
+    images: [SITE_SOCIAL_IMAGE_URL],
   },
   robots: {
     index: true,
@@ -82,9 +83,12 @@ export const metadata: Metadata = {
   },
   metadataBase: new URL(SITE_URL),
   icons: {
-    icon: [{ url: "/blingd-icon.png", sizes: "223x223", type: "image/png" }],
-    shortcut: "/blingd-icon.png",
-    apple: [{ url: "/blingd-icon.png", sizes: "223x223", type: "image/png" }],
+    icon: [
+      { url: "/favicon-48.png", sizes: "48x48", type: "image/png" },
+      { url: "/favicon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    shortcut: "/favicon-48.png",
+    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
   },
   appleWebApp: {
     capable: true,
@@ -107,8 +111,8 @@ export const organizationStructuredData = {
   logo: {
     "@type": "ImageObject",
     url: SITE_LOGO_URL,
-    width: 1536,
-    height: 1536,
+    width: 1086,
+    height: 1448,
   },
   image: SITE_LOGO_URL,
   founder: {

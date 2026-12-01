@@ -5,12 +5,12 @@ import { motion } from "framer-motion";
 import { Loader2 } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { FaInstagram, FaTiktok } from "react-icons/fa";
-import { getPublicMediaUrl } from "@/lib/publicMedia";
 import { SITE_URL } from "@/lib/siteConfig";
 
 type LockStatus = "checking" | "locked" | "unlocked";
 
 const LOCK_REFRESH_INTERVAL = 5 * 60 * 1000;
+const SITE_LOCK_LOGO_URL = "/blingd-logo.png?v=20261201";
 const TIMZI_HUB_URL = process.env.NEXT_PUBLIC_TIMZI_HUB_URL || "https://overseer.timzi.xyz";
 
 function getWaitlistUrl() {
@@ -191,7 +191,7 @@ export default function SiteLockWrapper({ children }: { children: React.ReactNod
         transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
         className="my-auto w-full max-w-3xl text-center"
       >
-        <img src={getPublicMediaUrl("/placeholder.svg")} alt="BLING’D" className="mx-auto h-auto w-28 sm:w-36" />
+        <img src={SITE_LOCK_LOGO_URL} alt="BLING’D" className="mx-auto h-auto w-28 sm:w-36" />
         <h1 className="mx-auto mt-7 w-fit px-5 py-2 text-xl font-black uppercase tracking-[0.16em] text-white sm:px-7 sm:text-3xl">
           {siteLockHeading}
         </h1>
