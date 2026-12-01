@@ -30,6 +30,7 @@ export default function SiteLockWrapper({ children }: { children: React.ReactNod
   const [unlockAt, setUnlockAt] = useState<string | null>(null);
   const [siteLockHeading, setSiteLockHeading] = useState("BLING'D IS COMING SOON");
   const [siteLockDescription, setSiteLockDescription] = useState("The next BLING'D drop unlocks when the countdown reaches zero.");
+  const [allowPasswordUnlock, setAllowPasswordUnlock] = useState(true);
   const [timeLeft, setTimeLeft] = useState<{ days: number; hours: number; minutes: number; seconds: number } | null>(null);
   const [password, setPassword] = useState("");
   const [showPasswordForm, setShowPasswordForm] = useState(false);
@@ -79,6 +80,7 @@ export default function SiteLockWrapper({ children }: { children: React.ReactNod
         setUnlockAt(settings.unlockAt || null);
         setSiteLockHeading(settings.siteLockHeading || "BLING'D IS COMING SOON");
         setSiteLockDescription(settings.siteLockDescription || "The next BLING'D drop unlocks when the countdown reaches zero.");
+        setAllowPasswordUnlock(settings.allowPasswordUnlock !== false);
         setStatus(nextLocked ? "locked" : "unlocked");
       } catch (checkError) {
         console.error("Site lock check failed; using the last known state:", checkError);
@@ -213,7 +215,7 @@ export default function SiteLockWrapper({ children }: { children: React.ReactNod
           </div>
         )}
 
-        <section className="mx-auto mt-9 w-full max-w-md border border-white/20 bg-white/[0.04] p-5 sm:p-6">
+        {allowPasswordUnlock ? <section className="mx-auto mt-9 w-full max-w-md border border-white/20 bg-white/[0.04] p-5 sm:p-6">
           <p className="text-[9px] font-bold uppercase tracking-[0.28em] text-white/45">
             BLING’D waitlist
           </p>
@@ -238,9 +240,9 @@ export default function SiteLockWrapper({ children }: { children: React.ReactNod
           <p className="mt-3 text-[9px] leading-4 text-white/30">
             TIMZI securely handles sign-in. You will review email consent before joining and can unsubscribe later.
           </p>
-        </section>
+        </section> : <section className="mx-auto mt-9 w-full max-w-md border border-white/20 bg-white/[0.04] p-5 sm:p-6"><p className="text-[9px] font-bold uppercase tracking-[0.28em] text-white/45">Account notice</p><p className="mt-3 text-sm leading-6 text-white/60">Please contact the site owner or TIMZI support for assistance.</p></section>}
 
-        <div className="mx-auto mt-7 max-w-sm">
+        {allowPasswordUnlock && <div className="mx-auto mt-7 max-w-sm">
           <button
             type="button"
             aria-expanded={showPasswordForm}
@@ -283,7 +285,7 @@ export default function SiteLockWrapper({ children }: { children: React.ReactNod
               </button>
             </motion.form>
           )}
-        </div>
+        </div>}
         {error && <p role="alert" className="mt-3 text-xs font-medium text-red-300">{error}</p>}
 
         <footer className="mt-12 flex flex-col items-center justify-center text-white/30 sm:mt-14">

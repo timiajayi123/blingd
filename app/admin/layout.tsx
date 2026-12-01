@@ -3,10 +3,20 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { Package, ShoppingCart, LayoutDashboard, LogOut, Menu, X, TrendingUp, Settings, Home, Boxes, MapPinned, BadgeDollarSign, Layers3, CreditCard, Send, Users, HardDrive } from 'lucide-react';
+import { Package, ShoppingCart, LayoutDashboard, LogOut, Menu, X, TrendingUp, Settings, Home, Boxes, MapPinned, BadgeDollarSign, Layers3, CreditCard, Send, Users, HardDrive, Lock } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'sonner';
 import { LogoSVG } from '@/components/ui/LogoSVG';
+
+const ADMIN_FEATURE_PATHS = [
+  { name: 'Analytics', href: '/admin/analytics', feature: 'analytics' }, { name: 'Revenue', href: '/admin/revenue', feature: 'revenue' },
+  { name: 'Billing', href: '/admin/billing', feature: 'billing' }, { name: 'Products', href: '/admin/products', feature: 'products' },
+  { name: 'Drops', href: '/admin/drops', feature: 'drops' }, { name: 'Stock', href: '/admin/stock', feature: 'stock' },
+  { name: 'Categories', href: '/admin/categories', feature: 'categories' }, { name: 'Orders', href: '/admin/orders', feature: 'orders' },
+  { name: 'Broadcasts', href: '/admin/broadcasts', feature: 'broadcasts' }, { name: 'Waitlist', href: '/admin/waitlist', feature: 'waitlist' },
+  { name: 'Storage', href: '/admin/storage', feature: 'storage' }, { name: 'Delivery', href: '/admin/delivery', feature: 'delivery' },
+  { name: 'Settings', href: '/admin/settings', feature: 'settings' },
+];
 
 export default function AdminLayout({
   children,
@@ -20,6 +30,7 @@ export default function AdminLayout({
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isClient, setIsClient] = useState(false);
   const [configurationMessage, setConfigurationMessage] = useState("");
+  const [allowedFeatures, setAllowedFeatures] = useState<string[] | null>(null);
 
   useEffect(() => {
     setIsClient(true);
@@ -72,6 +83,28 @@ export default function AdminLayout({
     verifySession();
   }, []);
 
+  useEffect(() => {
+    if (!isAuthorized) return;
+    let active = true;
+    fetch('/api/admin/feature-access', { cache: 'no-store' })
+      .then(async (response) => response.ok ? response.json() : null)
+      .then((result: { allowedAdminFeatures?: unknown } | null) => {
+        if (!active || !Array.isArray(result?.allowedAdminFeatures)) return;
+        setAllowedFeatures(result.allowedAdminFeatures.filter((feature): feature is string => typeof feature === 'string'));
+      })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, [isAuthorized]);
+
+  useEffect(() => {
+    if (!allowedFeatures || !pathname) return;
+    const blocked = ADMIN_FEATURE_PATHS.find((item) => pathname.startsWith(item.href) && !allowedFeatures.includes(item.feature));
+    if (blocked) {
+      toast.error(`${blocked.name} is not included in this maintenance plan.`);
+      router.replace(`/admin?featureLocked=${encodeURIComponent(blocked.name)}`);
+    }
+  }, [allowedFeatures, pathname, router]);
+
   if (!isClient || isCheckingAuth) return null;
 
   if (!isAuthorized) {
@@ -116,19 +149,19 @@ export default function AdminLayout({
 
   const navItems = [
     { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
-    { name: 'Analytics', href: '/admin/analytics', icon: TrendingUp },
-    { name: 'Revenue', href: '/admin/revenue', icon: BadgeDollarSign },
-    { name: 'Billing', href: '/admin/billing', icon: CreditCard },
-    { name: 'Products', href: '/admin/products', icon: Package },
-    { name: 'Drops', href: '/admin/drops', icon: Layers3 },
-    { name: 'Stock', href: '/admin/stock', icon: Boxes },
-    { name: 'Categories', href: '/admin/categories', icon: LayoutDashboard },
-    { name: 'Orders', href: '/admin/orders', icon: ShoppingCart },
-    { name: 'Broadcasts', href: '/admin/broadcasts', icon: Send },
-    { name: 'Waitlist', href: '/admin/waitlist', icon: Users },
-    { name: 'Storage', href: '/admin/storage', icon: HardDrive },
-    { name: 'Delivery', href: '/admin/delivery', icon: MapPinned },
-    { name: 'Settings', href: '/admin/settings', icon: Settings },
+    { name: 'Analytics', href: '/admin/analytics', icon: TrendingUp, feature: 'analytics' },
+    { name: 'Revenue', href: '/admin/revenue', icon: BadgeDollarSign, feature: 'revenue' },
+    { name: 'Billing', href: '/admin/billing', icon: CreditCard, feature: 'billing' },
+    { name: 'Products', href: '/admin/products', icon: Package, feature: 'products' },
+    { name: 'Drops', href: '/admin/drops', icon: Layers3, feature: 'drops' },
+    { name: 'Stock', href: '/admin/stock', icon: Boxes, feature: 'stock' },
+    { name: 'Categories', href: '/admin/categories', icon: LayoutDashboard, feature: 'categories' },
+    { name: 'Orders', href: '/admin/orders', icon: ShoppingCart, feature: 'orders' },
+    { name: 'Broadcasts', href: '/admin/broadcasts', icon: Send, feature: 'broadcasts' },
+    { name: 'Waitlist', href: '/admin/waitlist', icon: Users, feature: 'waitlist' },
+    { name: 'Storage', href: '/admin/storage', icon: HardDrive, feature: 'storage' },
+    { name: 'Delivery', href: '/admin/delivery', icon: MapPinned, feature: 'delivery' },
+    { name: 'Settings', href: '/admin/settings', icon: Settings, feature: 'settings' },
     { name: 'View Site', href: '/', icon: Home },
   ];
 
@@ -151,15 +184,14 @@ export default function AdminLayout({
         <nav className="flex-1 overflow-y-auto px-6 space-y-1">
           {navItems.map((item) => {
             const isActive = pathname === item.href;
+            const isLocked = Boolean(item.feature && allowedFeatures && !allowedFeatures.includes(item.feature));
+            const classes = `flex items-center gap-4 px-5 py-4 rounded-2xl transition-all duration-200 group ${isLocked ? 'cursor-not-allowed text-zinc-300 opacity-60' : isActive ? 'bg-zinc-50 text-black font-bold' : 'text-zinc-400 hover:text-black hover:bg-zinc-50/50'}`;
+            if (isLocked) return <div key={item.name} title={`${item.name} is not included in this plan`} className={classes} aria-disabled="true"><item.icon size={20} strokeWidth={2} /><span className="text-xs font-semibold uppercase tracking-wider">{item.name}</span><Lock className="ml-auto" size={14} /></div>;
             return (
               <Link
                 key={item.name}
                 href={item.href}
-                className={`flex items-center gap-4 px-5 py-4 rounded-2xl transition-all duration-200 group ${
-                  isActive 
-                    ? 'bg-zinc-50 text-black font-bold' 
-                    : 'text-zinc-400 hover:text-black hover:bg-zinc-50/50'
-                }`}
+                className={classes}
               >
                 <item.icon size={20} strokeWidth={isActive ? 2.5 : 2} />
                 <span className="text-xs font-semibold uppercase tracking-wider">{item.name}</span>
@@ -210,19 +242,12 @@ export default function AdminLayout({
             className="fixed inset-0 z-[110] flex flex-col overflow-y-auto overscroll-contain bg-white px-6 pb-6 pt-24 lg:hidden"
           >
             <div className="flex flex-1 flex-col gap-2">
-              {navItems.map((item) => (
-                <Link
-                  key={item.name}
-                  href={item.href}
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className={`flex items-center gap-5 rounded-xl px-4 py-4 text-xl font-bold uppercase tracking-tight ${
-                    pathname === item.href ? 'text-black' : 'text-zinc-300'
-                  }`}
-                >
-                  <item.icon size={24} />
-                  {item.name}
-                </Link>
-              ))}
+              {navItems.map((item) => {
+                const isLocked = Boolean(item.feature && allowedFeatures && !allowedFeatures.includes(item.feature));
+                const classes = `flex items-center gap-5 rounded-xl px-4 py-4 text-xl font-bold uppercase tracking-tight ${isLocked ? 'text-zinc-300 opacity-60' : pathname === item.href ? 'text-black' : 'text-zinc-300'}`;
+                if (isLocked) return <div key={item.name} className={classes} aria-disabled="true"><item.icon size={24} />{item.name}<Lock className="ml-auto" size={18} /></div>;
+                return <Link key={item.name} href={item.href} onClick={() => setIsMobileMenuOpen(false)} className={classes}><item.icon size={24} />{item.name}</Link>;
+              })}
             </div>
             <button 
               onClick={async () => {
