@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import Link from 'next/link';
+import { MaintenanceNavLink as Link, useMaintenanceStatus } from "@/components/admin/MaintenanceAccess";
 import { Package, ShoppingCart, LayoutDashboard, LogOut, Menu, X, TrendingUp, Settings, Home, Boxes, MapPinned, BadgeDollarSign, Layers3, CreditCard, Send, Users, HardDrive, Lock } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'sonner';
@@ -30,7 +30,8 @@ export default function AdminLayout({
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isClient, setIsClient] = useState(false);
   const [configurationMessage, setConfigurationMessage] = useState("");
-  const [allowedFeatures, setAllowedFeatures] = useState<string[] | null>(null);
+  const maintenanceStatus = useMaintenanceStatus();
+  const allowedFeatures = maintenanceStatus?.allowedAdminFeatures ?? null;
 
   useEffect(() => {
     setIsClient(true);
@@ -84,19 +85,6 @@ export default function AdminLayout({
   }, []);
 
   useEffect(() => {
-    if (!isAuthorized) return;
-    let active = true;
-    fetch('/api/admin/feature-access', { cache: 'no-store' })
-      .then(async (response) => response.ok ? response.json() : null)
-      .then((result: { allowedAdminFeatures?: unknown } | null) => {
-        if (!active || !Array.isArray(result?.allowedAdminFeatures)) return;
-        setAllowedFeatures(result.allowedAdminFeatures.filter((feature): feature is string => typeof feature === 'string'));
-      })
-      .catch(() => undefined);
-    return () => { active = false; };
-  }, [isAuthorized]);
-
-  useEffect(() => {
     if (!allowedFeatures || !pathname) return;
     const blocked = ADMIN_FEATURE_PATHS.find((item) => pathname.startsWith(item.href) && !allowedFeatures.includes(item.feature));
     if (blocked) {
@@ -148,6 +136,7 @@ export default function AdminLayout({
   }
 
   const navItems = [
+    { name: "Maintenance plan", href: "/admin/maintenance", icon: CreditCard },
     { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
     { name: 'Analytics', href: '/admin/analytics', icon: TrendingUp, feature: 'analytics' },
     { name: 'Revenue', href: '/admin/revenue', icon: BadgeDollarSign, feature: 'revenue' },

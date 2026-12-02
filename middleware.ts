@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { enforceMaintenance } from "@/lib/maintenanceBilling";
 
 const NOINDEX_PATHS = [
   "/account",
@@ -19,7 +20,9 @@ const NOINDEX_PATHS = [
   "/wishlist",
 ];
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
+  const maintenanceResponse = await enforceMaintenance(request);
+  if (maintenanceResponse) return maintenanceResponse;
   const pathname = request.nextUrl.pathname;
   const isCrawlerFile = pathname === "/sitemap.xml" || pathname === "/robots.txt";
 
