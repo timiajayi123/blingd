@@ -16,7 +16,7 @@ const TIMZI_HUB_URL = process.env.NEXT_PUBLIC_TIMZI_HUB_URL || "https://overseer
 function getWaitlistUrl() {
   const url = new URL("/signup", TIMZI_HUB_URL);
   url.searchParams.set("intent", "waitlist");
-  url.searchParams.set("project", "storefront");
+  url.searchParams.set("project", "blingd");
   url.searchParams.set("returnTo", `${SITE_URL}/`);
   return url.toString();
 }
