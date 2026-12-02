@@ -19,7 +19,7 @@ export default function HomeWordmark() {
   }, []);
 
   useEffect(() => {
-    let timer: ReturnType<typeof window.setTimeout>;
+    let timer: number | undefined;
 
     if (stage === "intro") {
       if (text.length < INTRO.length) {
@@ -45,7 +45,7 @@ export default function HomeWordmark() {
       }
     }
 
-    return () => window.clearTimeout(timer);
+    return () => { if (timer !== undefined) window.clearTimeout(timer); };
   }, [stage, text]);
 
   return (

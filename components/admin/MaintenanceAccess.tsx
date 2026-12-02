@@ -47,7 +47,8 @@ export function MaintenanceSummary() {
   const status = useMaintenanceStatus();
   const closure = status ? effectiveSiteClosure(status) : null;
   return <section style={{ padding: 24, border: "1px solid #8885", borderRadius: 16, marginBottom: 24 }}>
-    <h2 style={{ fontSize: 20, fontWeight: 700 }}>Maintenance plan</h2>
+    <h2 style={{ fontSize: 20, fontWeight: 700 }}>Maintenance plan · TIMZI INC</h2>
+    <p><a href="https://overseer.timzi.xyz/billing/blingd">Pay securely with TIMZI INC</a></p>
     {status ? <><p>{status.planLabel} · {status.monthlyPrice ? `₦${status.monthlyPrice.toLocaleString("en-NG")} / month` : "Site fee agreement"}</p><h3>Site availability</h3><p>{closure ? closure.mode === "billing" ? "Suspended for billing" : closure.mode === "maintenance" ? "Under maintenance" : "Locked in Overseer" : status.siteControl?.managed ? "Open in Overseer" : "Controlled by this storefront’s settings"}</p>{closure && <><strong>{closure.heading}</strong><p style={{whiteSpace:"pre-wrap"}}>{closure.message}</p>{closure.unlockAt && <p>Reopens: {new Date(closure.unlockAt).toLocaleString("en-NG", {timeZone:"Africa/Lagos"})} (Lagos)</p>}</>}<p>Contact TIMZI to change site availability, upgrade your plan or confirm a maintenance payment.</p></> : <p>Checking plan… If this persists, refresh the page or contact TIMZI.</p>}
     <p style={{ marginTop: 12 }}>Tier 2 · ₦10,000: products, stock, categories, orders, delivery, settings, analytics, revenue, drops and waitlist.</p>
     <p>Tier 3 · ₦15,000: Tier 2 plus email broadcasts, storage and service subscriptions, where available on this site.</p>
