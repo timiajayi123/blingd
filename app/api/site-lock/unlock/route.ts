@@ -1,3 +1,4 @@
+import { centralSiteLockResponse } from "@/lib/maintenanceBilling";
 import { NextRequest, NextResponse } from 'next/server';
 import { Config } from '@/lib/appwriteConfig';
 import { serverDatabase } from '@/lib/serverAppwrite';
@@ -6,6 +7,8 @@ import { createSiteLockToken, passwordsMatch, SITE_LOCK_COOKIE, SITE_LOCK_SESSIO
 export const dynamic = 'force-dynamic';
 
 export async function POST(request: NextRequest) {
+  const central = await centralSiteLockResponse();
+  if (central) return NextResponse.json({ error: "This site is managed in Overseer. Contact the site owner." }, { status: 403 });
   try {
     const { password = '' } = await request.json();
     // Use the same server Appwrite client as the lock-status route. This keeps

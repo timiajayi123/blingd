@@ -9,7 +9,7 @@ import { SITE_URL } from "@/lib/siteConfig";
 
 type LockStatus = "checking" | "locked" | "unlocked";
 
-const LOCK_REFRESH_INTERVAL = 5 * 60 * 1000;
+const LOCK_REFRESH_INTERVAL = 15 * 1000;
 const SITE_LOCK_LOGO_URL = "/blingd-logo.png?v=20261201";
 const TIMZI_HUB_URL = process.env.NEXT_PUBLIC_TIMZI_HUB_URL || "https://overseer.timzi.xyz";
 
@@ -69,6 +69,10 @@ export default function SiteLockWrapper({ children }: { children: React.ReactNod
         const settings = await response.json();
         if (!active) return;
         const nextLocked = Boolean(settings.isLocked);
+        if (nextLocked && settings.managedBy === "overseer") {
+          window.location.reload();
+          return;
+        }
         if (wasLockedRef.current && !nextLocked) {
           if (!reloadStartedRef.current) {
             reloadStartedRef.current = true;

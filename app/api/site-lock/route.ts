@@ -1,3 +1,4 @@
+import { centralSiteLockResponse } from "@/lib/maintenanceBilling";
 import { NextRequest, NextResponse } from 'next/server';
 import { getSiteLockSettings } from '@/lib/siteLockSettings';
 import { isValidSiteLockToken, SITE_LOCK_COOKIE } from '@/lib/siteLockAuth';
@@ -42,6 +43,8 @@ function isLocalHostname(hostname: string) {
 }
 
 export async function GET(request: NextRequest) {
+  const central = await centralSiteLockResponse();
+  if (central) return central;
   if (process.env.NODE_ENV !== 'production' || isLocalHostname(request.nextUrl.hostname)) {
     return unlocked(true);
   }

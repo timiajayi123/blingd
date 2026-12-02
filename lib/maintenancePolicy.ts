@@ -1,4 +1,5 @@
 export type MaintenanceStatus = {
+  message?: string | null; siteControl?: import("@/lib/siteClosure").SiteControl;
   locked: boolean; allowedAdminFeatures: string[]; planCode: string; planLabel: string; monthlyPrice: number;
 };
 
