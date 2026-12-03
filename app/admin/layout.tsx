@@ -6,7 +6,6 @@ import { MaintenanceNavLink as Link, useMaintenanceStatus } from "@/components/a
 import { Package, ShoppingCart, LayoutDashboard, LogOut, Menu, X, TrendingUp, Settings, Home, Boxes, MapPinned, BadgeDollarSign, Layers3, CreditCard, Send, Users, HardDrive, Lock } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'sonner';
-import { LogoSVG } from '@/components/ui/LogoSVG';
 
 const ADMIN_FEATURE_PATHS = [
   { name: 'Analytics', href: '/admin/analytics', feature: 'analytics' }, { name: 'Revenue', href: '/admin/revenue', feature: 'revenue' },
@@ -136,7 +135,6 @@ export default function AdminLayout({
   }
 
   const navItems = [
-    { name: "Maintenance plan", href: "/admin/maintenance", icon: CreditCard },
     { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
     { name: 'Analytics', href: '/admin/analytics', icon: TrendingUp, feature: 'analytics' },
     { name: 'Revenue', href: '/admin/revenue', icon: BadgeDollarSign, feature: 'revenue' },
@@ -151,6 +149,7 @@ export default function AdminLayout({
     { name: 'Storage', href: '/admin/storage', icon: HardDrive, feature: 'storage' },
     { name: 'Delivery', href: '/admin/delivery', icon: MapPinned, feature: 'delivery' },
     { name: 'Settings', href: '/admin/settings', icon: Settings, feature: 'settings' },
+    { name: 'Maintenance plan', href: '/admin/maintenance', icon: CreditCard },
     { name: 'View Site', href: '/', icon: Home },
   ];
 
@@ -160,13 +159,8 @@ export default function AdminLayout({
       <aside className="hidden lg:flex w-72 bg-white border-r border-zinc-100 flex-col fixed inset-y-0 shadow-sm">
         <div className="p-8">
           <Link href="/" className="flex items-center gap-4">
-            <div className="flex h-16 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-black">
-              <LogoSVG color="white" size={42} />
-            </div>
-            <div className="flex flex-col">
-              <span className="text-sm font-bold tracking-tight">BLING’D Admin</span>
-              <span className="text-[10px] text-zinc-400 uppercase tracking-widest font-medium">Control Center</span>
-            </div>
+            <img src="/blingd-logo.png" alt="BLING’D" className="h-16 w-12 shrink-0 object-contain [filter:invert(1)]" />
+            <span className="text-sm font-bold tracking-tight text-black">Welcome BLING’D</span>
           </Link>
         </div>
 
@@ -208,10 +202,8 @@ export default function AdminLayout({
       {/* Header - Mobile */}
       <header className="lg:hidden bg-white border-b border-zinc-100 p-6 sticky top-0 z-[100] flex justify-between items-center">
         <Link href="/" className="flex items-center gap-3">
-          <div className="flex h-11 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-black">
-            <LogoSVG color="white" size={28} />
-          </div>
-          <span className="text-sm font-bold tracking-tight">BLING’D Admin</span>
+          <img src="/blingd-logo.png" alt="BLING’D" className="h-11 w-8 shrink-0 object-contain [filter:invert(1)]" />
+          <span className="text-sm font-bold tracking-tight text-black">Welcome BLING’D</span>
         </Link>
         <button 
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
