@@ -236,7 +236,13 @@ const ProductImageUpload = forwardRef<ProductImageUploadHandle, {
     setProcessing(true);
     try {
       const source = getImageUrl(existing.url);
-      const response = await fetch(source);
+      // ImageKit assets are hosted on a different origin and may not expose
+      // CORS headers for blob downloads. Fetch them through our same-origin,
+      // allow-listed proxy so existing variant images can be cropped too.
+      const requestSource = /^https?:\/\//i.test(source)
+        ? `/api/image-edit?url=${encodeURIComponent(source)}`
+        : source;
+      const response = await fetch(requestSource, { cache: "no-store" });
       if (!response.ok) throw new Error("Could not download this image for editing");
       const blob = await response.blob();
       const type = blob.type.startsWith("image/") ? blob.type : "image/jpeg";

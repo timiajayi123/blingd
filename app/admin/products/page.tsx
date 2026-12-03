@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { getImageUrl } from '@/lib/getImageUrl';
 import { formatCurrency } from '@/lib/utils';
-import { Copy, Edit2, Plus, Search, Filter, Eye, EyeOff } from 'lucide-react';
+import { Copy, Edit2, Plus, Search, Filter, Eye, EyeOff, Palette } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
@@ -179,6 +179,12 @@ export default function AdminProducts() {
                   <p className="text-xs sm:text-sm font-medium text-zinc-400">
                     {showSensitive ? formatCurrency(product.price || product.Price, 'NGN') : '₦••••••'}
                   </p>
+                {((Array.isArray(product.colors) && product.colors.length > 0) || typeof product.colors === 'string') && (
+                  <div className="flex items-center gap-1.5 pt-1 text-[9px] font-bold uppercase tracking-widest text-zinc-500">
+                    <Palette size={11} className="text-zinc-400" />
+                    <span className="truncate">{Array.isArray(product.colors) ? product.colors.join(' · ') : product.colors}</span>
+                  </div>
+                )}
                 </div>
                 
                 <div className="flex justify-between items-center pt-3 sm:pt-6 border-t border-zinc-50">
