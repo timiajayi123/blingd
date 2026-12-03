@@ -1,6 +1,5 @@
 import "server-only";
 
-import { Client, Databases, Models, Query } from "node-appwrite";
 import { Config } from "@/lib/appwriteConfig";
 import {
   filterProductsByLiveDrops,
@@ -9,41 +8,50 @@ import {
 import { mapAppwriteProduct } from "@/lib/mapAppwriteProduct";
 import { unstable_cache } from "next/cache";
 
-export type CatalogProductDocument = Models.Document & {
+type AppwriteDocument = { $id: string; $createdAt?: string; [key: string]: unknown };
+
+export type CatalogProductDocument = AppwriteDocument & {
   name?: string;
   Name?: string;
   category?: string;
   dropId?: string | null;
 };
 
-export type CatalogCategoryDocument = Models.Document & {
+export type CatalogCategoryDocument = AppwriteDocument & {
   name?: string;
   description?: string;
 };
 
-export type CatalogSubcategoryDocument = Models.Document & { name: string; categoryId: string };
+export type CatalogSubcategoryDocument = AppwriteDocument & { name: string; categoryId: string };
 
-const client = new Client()
-  .setEndpoint(Config.endpoint)
-  .setProject(Config.projectId)
-  .setKey(process.env.APPWRITE_API_KEY || "");
-
-const databases = new Databases(client);
-
-async function listAllDocuments<T extends Models.Document>(
+async function listAllDocuments<T extends AppwriteDocument>(
   collectionId: string,
 ) {
   const documents: T[] = [];
   const limit = 100;
+  const endpoint = Config.endpoint.replace(/\/$/, "");
+  const apiKey = process.env.APPWRITE_API_KEY;
 
   for (let offset = 0; ; offset += limit) {
-    const response = await databases.listDocuments(
-      Config.databaseId,
-      collectionId,
-      [Query.limit(limit), Query.offset(offset)],
+    const url = new URL(
+      `${endpoint}/databases/${encodeURIComponent(Config.databaseId)}/collections/${encodeURIComponent(collectionId)}/documents`,
     );
-    documents.push(...(response.documents as unknown as T[]));
-    if (response.documents.length < limit) break;
+    url.searchParams.set("limit", String(limit));
+    url.searchParams.set("offset", String(offset));
+    const response = await fetch(url, {
+      headers: {
+        "X-Appwrite-Project": Config.projectId,
+        ...(apiKey ? { "X-Appwrite-Key": apiKey } : {}),
+      },
+      cache: "no-store",
+    });
+    if (!response.ok) {
+      throw new Error(`Appwrite catalog request failed (${response.status})`);
+    }
+    const payload = (await response.json()) as { documents?: T[] };
+    const page = payload.documents || [];
+    documents.push(...page);
+    if (page.length < limit) break;
   }
 
   return documents;
@@ -52,7 +60,7 @@ async function listAllDocuments<T extends Models.Document>(
 export async function getPublicCatalogProducts() {
   const [products, drops] = await Promise.all([
     listAllDocuments<CatalogProductDocument>(Config.productsCollectionId),
-    listAllDocuments<Models.Document & DropRecord>(Config.dropsCollectionId),
+    listAllDocuments<AppwriteDocument & DropRecord>(Config.dropsCollectionId),
   ]);
 
   return filterProductsByLiveDrops(products, drops);
@@ -75,7 +83,7 @@ export async function getServerCatalogProducts() {
 
   let visibleProducts = products;
   try {
-    const drops = await listAllDocuments<Models.Document & DropRecord>(
+    const drops = await listAllDocuments<AppwriteDocument & DropRecord>(
       Config.dropsCollectionId,
     );
     visibleProducts = filterProductsByLiveDrops(products, drops);
