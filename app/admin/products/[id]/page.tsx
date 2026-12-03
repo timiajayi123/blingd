@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Save, ArrowLeft, Loader2, X, PlusCircle } from 'lucide-react';
+import { Save, ArrowLeft, Loader2, X, PlusCircle, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import ProductImageUpload, { ProductImageUploadHandle } from '@/components/admin/ProductImageUpload';
@@ -15,6 +15,7 @@ export default function EditProduct({ params }: { params: Promise<{ id: string }
   const [product, setProduct] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [newSize, setNewSize] = useState('');
   const [drops, setDrops] = useState<any[]>([]);
   const [categories, setCategories] = useState<Array<{ $id: string; name: string }>>([]);
@@ -181,6 +182,26 @@ export default function EditProduct({ params }: { params: Promise<{ id: string }
     }
   };
 
+  const handleDelete = async () => {
+    if (!window.confirm(`Delete ${formData.name || 'this product'} permanently? This cannot be undone.`)) return;
+    try {
+      setDeleting(true);
+      const response = await fetch('/api/admin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'delete', collection: 'products', id }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Could not delete product');
+      toast.success('Product deleted');
+      router.push('/admin/products');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Could not delete product');
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   const addSize = () => {
     const s = newSize.trim().toUpperCase();
     if (!s || formData.sizes.includes(s)) return;
@@ -228,6 +249,10 @@ export default function EditProduct({ params }: { params: Promise<{ id: string }
         >
           {saving ? <Loader2 className="animate-spin" size={16} /> : <Save size={16} />}
           {saving ? 'Saving...' : 'Save Product'}
+        </button>
+        <button type="button" onClick={handleDelete} disabled={saving || deleting} className="flex items-center justify-center gap-2 rounded-2xl border border-red-200 px-6 py-4 text-[10px] font-bold uppercase tracking-widest text-red-600 transition hover:border-red-600 hover:bg-red-50 disabled:opacity-50">
+          {deleting ? <Loader2 className="animate-spin" size={16} /> : <Trash2 size={16} />}
+          {deleting ? 'Deleting...' : 'Delete Product'}
         </button>
       </header>
 
