@@ -6,6 +6,7 @@ import { Save, ArrowLeft, Loader2, X, PlusCircle } from 'lucide-react';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import ProductImageUpload, { ProductImageUploadHandle } from '@/components/admin/ProductImageUpload';
+import { uploadAdminMedia } from '@/lib/imagekitUpload';
 
 export default function NewProduct() {
   const router = useRouter();
@@ -38,6 +39,8 @@ export default function NewProduct() {
   });
   
   const [newColor, setNewColor] = useState('');
+  const [massVariantMode, setMassVariantMode] = useState(false);
+  const [variantRows, setVariantRows] = useState<Array<{ file: File; color: string }>>([]);
 
   const ensureArray = (value: unknown): string[] => {
     if (Array.isArray(value)) return value.map(String).filter(Boolean);
@@ -143,9 +146,51 @@ export default function NewProduct() {
       return;
     }
     if (!formData.subcategoryId) { toast.error('Choose a subcategory for this product.'); return; }
+    if (massVariantMode && !variantRows.length) { toast.error('Choose at least one variant image.'); return; }
+    if (massVariantMode && variantRows.some((row) => !row.color.trim())) { toast.error('Add a color for every variant image.'); return; }
 
     try {
       setSaving(true);
+      if (massVariantMode) {
+        for (const [index, row] of variantRows.entries()) {
+          const uploaded = await uploadAdminMedia({
+            file: row.file,
+            folder: `/storefront/products/${formData.subcategoryId}`,
+            tags: ['storefront', 'product', 'variant', formData.subcategoryId],
+          });
+          const response = await fetch('/api/admin', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              action: 'create',
+              collection: 'products',
+              data: {
+                name: formData.name,
+                Price: Number(formData.price),
+                long_description: formData.long_description,
+                short_description: formData.short_description,
+                category: formData.category,
+                subcategoryId: formData.subcategoryId,
+                stock: Number(formData.stock),
+                position: Number(formData.position) + index,
+                images: [uploaded.url],
+                sizes: formData.sizes,
+                freeDelivery: formData.freeDelivery,
+                colors: [row.color.trim()],
+                dropId: formData.dropId || 'project_0',
+                shippingWeightGrams: Math.max(0, Math.round(Number(formData.shippingWeightGrams) || 0)),
+              },
+            }),
+          });
+          if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.error || `Failed to create variant ${index + 1}`);
+          }
+        }
+        toast.success(`${variantRows.length} product variants created.`);
+        router.push('/admin/products');
+        return;
+      }
       const finalImages = await imageUploadRef.current?.prepareImagesForSave() || formData.images;
       
       const response = await fetch('/api/admin', {
@@ -187,6 +232,13 @@ export default function NewProduct() {
     } finally {
       setSaving(false);
     }
+  };
+
+  const addVariantFiles = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(event.target.files || []);
+    if (!files.length) return;
+    setVariantRows((current) => [...current, ...files.map((file) => ({ file, color: '' }))]);
+    event.target.value = '';
   };
 
   const addSize = () => {
@@ -240,14 +292,24 @@ export default function NewProduct() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 lg:gap-16">
         {/* Visuals Section */}
         <div className="lg:col-span-1 space-y-8 lg:space-y-10">
-          <ProductImageUpload
+          <div className="rounded-2xl border border-zinc-100 bg-white p-5 shadow-sm">
+            <div className="flex items-start justify-between gap-4">
+              <div><p className="text-sm font-bold text-black">Product variants</p><p className="mt-1 text-xs leading-5 text-zinc-500">Save each image and color as its own product row.</p></div>
+              <button type="button" onClick={() => { setMassVariantMode((current) => !current); setVariantRows([]); }} className={`rounded-xl px-3 py-2 text-[10px] font-bold uppercase tracking-widest ${massVariantMode ? 'bg-black text-white' : 'bg-zinc-100 text-black'}`}>{massVariantMode ? 'Mass mode on' : 'Use mass mode'}</button>
+            </div>
+          </div>
+          {massVariantMode ? <div className="space-y-4 rounded-2xl border border-zinc-100 bg-white p-5 shadow-sm">
+            <label className="flex cursor-pointer items-center justify-center rounded-xl border border-dashed border-zinc-300 px-4 py-6 text-center text-xs font-bold text-black hover:border-black">Choose variant images<input type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" onChange={addVariantFiles} disabled={saving} /></label>
+            {variantRows.map((row, index) => <div key={`${row.file.name}-${index}`} className="flex items-center gap-3 rounded-xl bg-zinc-50 p-3"><div className="min-w-0 flex-1"><p className="truncate text-xs font-bold text-black">{row.file.name}</p><p className="text-[10px] text-zinc-400">Variant {index + 1}</p></div><input aria-label={`Color for ${row.file.name}`} value={row.color} onChange={(event) => setVariantRows((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, color: event.target.value } : item))} placeholder="Color" className="w-28 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs text-black" /><button type="button" aria-label={`Remove ${row.file.name}`} onClick={() => setVariantRows((current) => current.filter((_, itemIndex) => itemIndex !== index))} className="text-zinc-500 hover:text-red-600"><X size={16} /></button></div>)}
+            <p className="text-[10px] leading-4 text-zinc-500">All variants use the same name, price, description, sizes, category and subcategory. Each gets its own image and color.</p>
+          </div> : <ProductImageUpload
             ref={imageUploadRef}
             existingImages={formData.images}
             onExistingImagesChange={(images) => setFormData((current: any) => ({ ...current, images }))}
             folder="/storefront/products"
             tags={['storefront', 'product']}
             disabled={saving}
-          />
+          />}
         </div>
 
         {/* Form Section */}
