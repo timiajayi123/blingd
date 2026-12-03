@@ -1,4 +1,5 @@
 import { Client, Storage, ID, Query } from "node-appwrite";
+import { InputFile } from "node-appwrite/file";
 import { NextResponse } from "next/server";
 import { isAdminRequest } from "@/lib/adminAuth";
 
@@ -31,11 +32,10 @@ export async function POST(req: Request) {
     // The shared Appwrite media bucket is used by several sites. Prefix
     // BLING'D files so they remain easy to identify when moving or cleaning up.
     const storedName = file.name.startsWith('BLINGD__') ? file.name : `BLINGD__${file.name}`;
-    const storedFile = new File([buffer], storedName, { type: file.type });
     const uploadedFile = await storage.createFile(
       BUCKET_ID,
       ID.unique(),
-      storedFile
+      InputFile.fromBuffer(buffer, storedName)
     );
 
     return NextResponse.json({ 

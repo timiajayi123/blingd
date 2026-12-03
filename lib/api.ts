@@ -8,7 +8,7 @@ import { getOriginalVideoUrl } from "@/lib/videoDelivery";
 // 🔹 Appwrite Client
 // ==========================
 const PROJECT_ID =
-  process.env.NEXT_PUBLIC_APPWRITE_PROJECT || "unconfigured_source_project";
+  process.env.NEXT_PUBLIC_APPWRITE_PROJECT || process.env.APPWRITE_PROJECT_ID || "6abbe74100349fb57ed4";
 const ENDPOINT = (
   process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT ||
   "https://fra.cloud.appwrite.io/v1"
@@ -60,7 +60,7 @@ export async function retryAppwrite<T>(
 // 🔹 IDs
 // ==========================
 export const DATABASE_ID =
-  process.env.NEXT_PUBLIC_APPWRITE_DATABASE_ID || "unconfigured_source_database";
+  process.env.NEXT_PUBLIC_APPWRITE_DATABASE_ID || process.env.APPWRITE_DATABASE_ID || "timzi_hub";
 export const ORDERS_COLLECTION_ID =
   process.env.NEXT_PUBLIC_APPWRITE_ORDER_COLLECTION_ID || "storefront_orders";
 export const BANNERS_COLLECTION_ID = "storefront_banners";
@@ -70,7 +70,7 @@ export const BUCKET_ID =
 export const CATEGORIES_COLLECTION_ID = process.env.APPWRITE_CATEGORIES_COLLECTION_ID || process.env.NEXT_PUBLIC_APPWRITE_CATEGORIES_COLLECTION_ID || "blingd_categories";
 export const REVIEWS_COLLECTION_ID = "reviews";
 export const PRODUCTS_COLLECTION_ID =
-  process.env.NEXT_PUBLIC_APPWRITE_PRODUCT_COLLECTION_ID || "storefront_products";
+  process.env.NEXT_PUBLIC_APPWRITE_PRODUCT_COLLECTION_ID || process.env.APPWRITE_PRODUCTS_COLLECTION_ID || "blingd_products";
 export const SETTINGS_COLLECTION_ID =
   process.env.NEXT_PUBLIC_APPWRITE_SETTINGS_COLLECTION_ID ||
   "storefront_settings";
