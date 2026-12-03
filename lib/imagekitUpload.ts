@@ -35,6 +35,24 @@ export async function uploadAdminMedia({
   const auth = await authResponse.json();
 
   if (!authResponse.ok) {
+    // ImageKit is optional. Use the configured Appwrite media bucket when
+    // ImageKit credentials are not present in an environment.
+    if (authResponse.status === 503) {
+      const formData = new FormData();
+      formData.append("file", file);
+      const fallbackResponse = await fetch("/api/upload", { method: "POST", body: formData });
+      const fallback = await fallbackResponse.json();
+      if (!fallbackResponse.ok || !fallback.fileId) {
+        throw new Error(fallback.error || "Could not upload media");
+      }
+      return {
+        fileId: fallback.fileId,
+        name: fallback.fileName || file.name,
+        url: `/api/image/${encodeURIComponent(fallback.fileId)}`,
+        fileType: file.type,
+        size: file.size,
+      };
+    }
     throw new Error(auth.error || "Could not authorize ImageKit upload");
   }
 

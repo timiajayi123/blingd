@@ -12,7 +12,7 @@ const sources = [
 ];
 
 export default function StoragePage() {
-  const [source, setSource] = useState('imagekit');
+  const [source, setSource] = useState('media');
   const [files, setFiles] = useState<Asset[]>([]);
   const [offset, setOffset] = useState(0);
   const [hasMore, setHasMore] = useState(false);
@@ -50,7 +50,7 @@ export default function StoragePage() {
   return <div className="space-y-8 pb-20">
     <header className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-widest text-zinc-400">Media library</p><h1 className="mt-2 text-4xl font-bold tracking-tight">Storage</h1><p className="mt-3 text-sm text-zinc-500">Browse images, videos and other files. Check where a file is used before deleting it.</p></div><button onClick={() => void load()} className="flex items-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold"><RefreshCw size={16} /> Refresh</button></header>
     <div className="flex flex-wrap gap-2">{sources.map((item) => <button key={item.id} onClick={() => setSource(item.id)} className={`rounded-xl px-4 py-2 text-sm font-semibold ${source === item.id ? 'bg-black text-white' : 'bg-zinc-100 text-zinc-600'}`}>{item.label}</button>)}</div>
-    {source === 'imagekit' && <p className="text-xs text-zinc-500">Shows files in BLING’D folders. Other ImageKit folders are excluded. Use Load more to scan the next page.</p>}
+    {source === 'imagekit' && <p className="text-xs text-zinc-500">ImageKit is not configured for this deployment. Add ImageKit credentials to browse that source.</p>}
     {error && <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-700">{error}</p>}
     {!files.length && !loading && !error && <div className="rounded-2xl border border-zinc-100 p-12 text-center text-sm text-zinc-400"><HardDrive className="mx-auto mb-3" />No files on this page.{hasMore ? ' Load more to continue.' : ''}</div>}
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">{files.map((file) => {

@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { MaintenanceNavLink as Link, useMaintenanceStatus } from "@/components/admin/MaintenanceAccess";
-import { Package, ShoppingCart, LayoutDashboard, LogOut, Menu, X, TrendingUp, Settings, Home, Boxes, MapPinned, BadgeDollarSign, Layers3, CreditCard, Send, Users, HardDrive, Lock } from 'lucide-react';
+import { Package, ShoppingCart, LayoutDashboard, LogOut, Menu, X, TrendingUp, Settings, Home, Boxes, MapPinned, BadgeDollarSign, Layers3, CreditCard, Send, Users, HardDrive, Lock, Loader2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'sonner';
 
@@ -92,7 +92,7 @@ export default function AdminLayout({
     }
   }, [allowedFeatures, pathname, router]);
 
-  if (!isClient || isCheckingAuth) return null;
+  if (!isClient || isCheckingAuth) return <div role="status" aria-label="Loading admin" className="flex min-h-screen items-center justify-center bg-white text-black"><Loader2 className="h-8 w-8 animate-spin" aria-hidden="true" /></div>;
 
   if (!isAuthorized) {
     return (
@@ -106,7 +106,6 @@ export default function AdminLayout({
           <div className="text-center">
             <p className="text-[9px] uppercase tracking-[0.3em] text-white/45" style={{ fontFamily: '"Michroma", sans-serif' }}>Owner access</p>
             <Link href="/" className="mt-5 block text-3xl tracking-tight sm:text-4xl" style={{ fontFamily: '"Michroma", sans-serif' }}>BLING’D</Link>
-            <img src="/images/visor-loader.png" alt="" className="shop-product-cutout mx-auto my-4 h-32 w-56 object-contain" />
             <h1 className="text-lg" style={{ fontFamily: '"Michroma", sans-serif' }}>Welcome back.</h1>
             <p className="mx-auto mt-3 max-w-xs text-sm leading-6 text-white/50">Sign in with your approved Google account to manage the store.</p>
           </div>

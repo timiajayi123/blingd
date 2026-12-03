@@ -3,6 +3,8 @@
 import { createContext, useCallback, useContext, useEffect, useState, ReactNode } from "react";
 import VisorLoader from "@/components/ui/VisorLoader";
 import { AnimatePresence } from "framer-motion";
+import { usePathname } from "next/navigation";
+import { Loader2 } from "lucide-react";
 
 type GlobalLoaderContextType = {
   loading: boolean;
@@ -14,6 +16,8 @@ const GlobalLoaderContext = createContext<GlobalLoaderContextType | undefined>(
 );
 
 export function GlobalLoaderProvider({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const isAdmin = pathname === "/admin" || pathname?.startsWith("/admin/");
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
   const [pageReady, setPageReady] = useState(false);
@@ -47,16 +51,24 @@ export function GlobalLoaderProvider({ children }: { children: ReactNode }) {
 
   const showLoader = initialLoading || loading;
 
+  useEffect(() => {
+    if (isAdmin && pageReady && showLoader) completeLoader();
+  }, [isAdmin, pageReady, showLoader, completeLoader]);
+
   return (
     <GlobalLoaderContext.Provider value={{ loading, setLoading }}>
       <AnimatePresence>
-        {showLoader && (
+        {showLoader && (isAdmin ? (
+          <div role="status" aria-label="Loading admin" className="fixed inset-0 z-[9999] flex items-center justify-center bg-white text-black">
+            <Loader2 className="h-8 w-8 animate-spin" aria-hidden="true" />
+          </div>
+        ) : (
           <VisorLoader
             key={initialLoading ? "initial-visor-loader" : "route-visor-loader"}
             ready={pageReady}
             onComplete={completeLoader}
           />
-        )}
+        ))}
       </AnimatePresence>
       {children}
     </GlobalLoaderContext.Provider>
