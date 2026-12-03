@@ -28,16 +28,21 @@ export async function POST(req: Request) {
     const buffer = Buffer.from(bytes);
 
     // Create a Blob or use the buffer with Appwrite's InputFile
+    // The shared Appwrite media bucket is used by several sites. Prefix
+    // BLING'D files so they remain easy to identify when moving or cleaning up.
+    const storedName = file.name.startsWith('BLINGD__') ? file.name : `BLINGD__${file.name}`;
+    const storedFile = new File([buffer], storedName, { type: file.type });
     const uploadedFile = await storage.createFile(
       BUCKET_ID,
       ID.unique(),
-      new File([buffer], file.name, { type: file.type })
+      storedFile
     );
 
     return NextResponse.json({ 
       success: true, 
       fileId: uploadedFile.$id,
-      fileName: uploadedFile.name
+      fileName: file.name,
+      storageLabel: 'BLING’D',
     });
   } catch (error: any) {
     console.error("Upload error:", error);

@@ -39,7 +39,7 @@ export async function GET(request: Request) {
     const bucket = source === 'media' || source === 'proofs' ? buckets[source] : undefined;
     if (!bucket) return NextResponse.json({ error: 'Unknown storage source.' }, { status: 400, headers });
     const result = await serverStorage.listFiles(bucket, [Query.limit(limit), Query.offset(offset)]);
-    return NextResponse.json({ files: result.files.map((f) => ({ id: f.$id, name: f.name, path: bucket, type: f.mimeType, size: f.sizeOriginal, createdAt: f.$createdAt, url: `/api/admin/storage/file?source=${encodeURIComponent(source)}&id=${encodeURIComponent(f.$id)}` })), hasMore: offset + result.files.length < result.total, nextOffset: offset + limit }, { headers });
+    return NextResponse.json({ files: result.files.map((f) => ({ id: f.$id, name: f.name.replace(/^BLINGD__/, ''), storageName: f.name, brand: f.name.startsWith('BLINGD__') ? 'BLING’D' : null, path: bucket, type: f.mimeType, size: f.sizeOriginal, createdAt: f.$createdAt, url: `/api/admin/storage/file?source=${encodeURIComponent(source)}&id=${encodeURIComponent(f.$id)}` })), hasMore: offset + result.files.length < result.total, nextOffset: offset + limit }, { headers });
   } catch (error: unknown) {
     console.error('Storage list failed:', error);
     return NextResponse.json({ error: error instanceof Error ? error.message : 'Could not load storage.' }, { status: 503, headers });
