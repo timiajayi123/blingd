@@ -20,6 +20,8 @@ export type CatalogCategoryDocument = Models.Document & {
   description?: string;
 };
 
+export type CatalogSubcategoryDocument = Models.Document & { name: string; categoryId: string };
+
 const client = new Client()
   .setEndpoint(Config.endpoint)
   .setProject(Config.projectId)
@@ -59,5 +61,11 @@ export const getServerCategories = unstable_cache(
   () =>
     listAllDocuments<CatalogCategoryDocument>(Config.categoriesCollectionId),
   ["server-catalog-categories"],
+  { revalidate: 15 * 60, tags: ["storefront-catalog"] },
+);
+
+export const getServerSubcategories = unstable_cache(
+  () => listAllDocuments<CatalogSubcategoryDocument>("blingd_subcategories"),
+  ["server-catalog-subcategories"],
   { revalidate: 15 * 60, tags: ["storefront-catalog"] },
 );

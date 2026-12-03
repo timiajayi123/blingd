@@ -67,7 +67,7 @@ export const BANNERS_COLLECTION_ID = "storefront_banners";
 export const SIDEADS_COLLECTION_ID = "sideads";
 export const BUCKET_ID =
   process.env.NEXT_PUBLIC_APPWRITE_BUCKET_ID || "storefront_media";
-export const CATEGORIES_COLLECTION_ID = "storefront_categories";
+export const CATEGORIES_COLLECTION_ID = process.env.APPWRITE_CATEGORIES_COLLECTION_ID || process.env.NEXT_PUBLIC_APPWRITE_CATEGORIES_COLLECTION_ID || "blingd_categories";
 export const REVIEWS_COLLECTION_ID = "reviews";
 export const PRODUCTS_COLLECTION_ID =
   process.env.NEXT_PUBLIC_APPWRITE_PRODUCT_COLLECTION_ID || "storefront_products";
@@ -465,6 +465,7 @@ export async function getAllProducts(
             doc.images || doc.Images || doc.image || doc.Image,
           ),
           category: doc.category ?? "",
+          subcategoryId: doc.subcategoryId ?? "",
           colors: normalizeStringList(doc.colors ?? doc.Colors),
           stock: doc.stock ?? 0,
           sizes: doc.sizes ?? [],

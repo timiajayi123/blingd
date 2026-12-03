@@ -24,6 +24,7 @@ const mapProducts = (products: Product[]) =>
     dropId: p.dropId || "project_0",
     dropOrder: typeof p.dropOrder === "number" ? p.dropOrder : undefined,
     category: (p.category || p.Category || "").trim(),
+    subcategoryId: p.subcategoryId || "",
     colors: ensureArray(p.colors || p.Colors || []),
     sizes: ensureArray(p.sizes || p.Sizes || p.size || p.Size || []),
     freeDelivery: p.freeDelivery || p.FreeDelivery || false,
@@ -41,13 +42,16 @@ function ShopWordmark() {
 export default function StorefrontShopClient({
   products,
   categories,
+  subcategories,
 }: {
   products: Product[];
   categories: any[];
+  subcategories: Array<{ $id: string; categoryId: string; name: string }>;
 }) {
   const [mappedProducts, setMappedProducts] = useState<Product[]>(() => mapProducts(products));
   const [filteredProducts, setFilteredProducts] = useState<Product[]>(() => mapProducts(products));
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const [activeSubcategory, setActiveSubcategory] = useState<string | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [showCounter, setShowCounter] = useState(false);
 
@@ -91,6 +95,7 @@ export default function StorefrontShopClient({
         (p) => p.category.toLowerCase() === activeCategory.toLowerCase()
       );
     }
+    if (activeSubcategory) productsToProcess = productsToProcess.filter((p) => p.subcategoryId === activeSubcategory);
     
     // Step 1: Keep each explicitly ordered drop together, regardless of category.
     // This makes the sequence saved from Drops the exact shop sequence.
@@ -154,10 +159,11 @@ export default function StorefrontShopClient({
     });
     
     setFilteredProducts(finalProducts);
-  }, [mappedProducts, activeCategory, categories]);
+  }, [mappedProducts, activeCategory, activeSubcategory, categories]);
 
   const handleCategoryClick = (categoryName: string | null) => {
     setActiveCategory(categoryName);
+    setActiveSubcategory(null);
     setIsOpen(false);
     setShowCounter(true);
     setTimeout(() => setShowCounter(false), 3000);
@@ -304,6 +310,9 @@ export default function StorefrontShopClient({
                       >
                         {cat.name}
                       </button>
+                      {activeCategory?.toLowerCase() === cat.name.toLowerCase() && subcategories.filter((sub) => sub.categoryId === cat.$id).map((sub) => (
+                        <button key={sub.$id} onClick={() => { setActiveSubcategory(sub.$id); setIsOpen(false); setShowCounter(true); setTimeout(() => setShowCounter(false), 3000); }} className={`block w-full py-2 pl-6 text-left text-xs uppercase tracking-wider ${activeSubcategory === sub.$id ? 'text-white' : 'text-white/50'}`}>{sub.name}</button>
+                      ))}
                     </motion.div>
                   ))}
                   <motion.div

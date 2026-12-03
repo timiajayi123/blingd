@@ -17,6 +17,7 @@ export default function NewProduct() {
   const [newSize, setNewSize] = useState('');
   const [drops, setDrops] = useState<any[]>([]);
   const [categories, setCategories] = useState<any[]>([]);
+  const [subcategories, setSubcategories] = useState<Array<{ $id: string; name: string; categoryId: string }>>([]);
   const [categoriesLoading, setCategoriesLoading] = useState(true);
   const [categoriesError, setCategoriesError] = useState('');
   const [formData, setFormData] = useState<any>({
@@ -25,6 +26,7 @@ export default function NewProduct() {
     long_description: '',
     short_description: '',
     category: '',
+    subcategoryId: '',
     stock: 0,
     position: 0,
     images: [],
@@ -66,6 +68,9 @@ export default function NewProduct() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'Could not load categories');
       setCategories(result.documents || []);
+      const subResponse = await fetch('/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'list', collection: 'subcategories' }) });
+      if (!subResponse.ok) throw new Error('Could not load subcategories');
+      setSubcategories((await subResponse.json()).documents || []);
     } catch (error: any) {
       setCategoriesError(error.message || 'Could not load categories');
     } finally {
@@ -110,6 +115,7 @@ export default function NewProduct() {
           long_description: product.long_description || product.Long_Description || product.description || '',
           short_description: product.short_description || product.Short_Description || '',
           category: product.category || product.Category || '',
+          subcategoryId: product.subcategoryId || '',
           stock: product.stock || product.Stock || 0,
           position: product.position || 0,
           images: ensureArray(product.images || product.Images),
@@ -136,6 +142,7 @@ export default function NewProduct() {
       toast.error("Product Name is required.");
       return;
     }
+    if (!formData.subcategoryId) { toast.error('Choose a subcategory for this product.'); return; }
 
     try {
       setSaving(true);
@@ -155,6 +162,7 @@ export default function NewProduct() {
             long_description: formData.long_description,
             short_description: formData.short_description,
             category: formData.category,
+            subcategoryId: formData.subcategoryId,
             stock: Number(formData.stock),
             images: finalImages,
             sizes: formData.sizes,
@@ -285,13 +293,18 @@ export default function NewProduct() {
                 <label className="text-[10px] font-bold uppercase tracking-widest text-zinc-500 ml-1">Category</label>
                 <select
                   value={formData.category}
-                  onChange={(e) => setFormData({...formData, category: e.target.value})}
+                  onChange={(e) => setFormData({...formData, category: e.target.value, subcategoryId: ''})}
                   disabled={categoriesLoading || (!categories.length && !categoriesError)}
                   className="w-full bg-white border border-zinc-100 px-5 lg:px-6 py-4 lg:py-5 rounded-2xl text-sm font-bold outline-none focus:border-black/10 focus:shadow-xl focus:shadow-zinc-100 transition-all text-black"
                 >
                   <option value="">{categoriesLoading ? 'Loading categories...' : categories.length ? 'Select a category' : 'No categories available'}</option>
                   {formData.category && !categories.some((category) => category.name === formData.category) && <option value={formData.category}>{formData.category}</option>}
                   {categories.map((category) => <option key={category.$id} value={category.name}>{category.name}</option>)}
+                </select>
+                <label className="block text-[10px] font-bold uppercase tracking-widest text-zinc-500">Subcategory</label>
+                <select value={formData.subcategoryId} onChange={(e) => setFormData({ ...formData, subcategoryId: e.target.value })} disabled={!formData.category || categoriesLoading} className="w-full rounded-2xl border border-zinc-100 bg-white px-5 py-4 text-sm text-black" required>
+                  <option value="">Select a subcategory</option>
+                  {subcategories.filter((sub) => categories.some((category) => category.$id === sub.categoryId && category.name === formData.category)).map((sub) => <option key={sub.$id} value={sub.$id}>{sub.name}</option>)}
                 </select>
                 {categoriesError && (
                   <div className="flex items-center justify-between gap-3 text-[10px] text-red-600">

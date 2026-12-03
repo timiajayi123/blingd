@@ -24,6 +24,7 @@ const SETTINGS_COLLECTION_ID =
 const CATEGORIES_COLLECTION_ID =
   process.env.APPWRITE_CATEGORIES_COLLECTION_ID || process.env.NEXT_PUBLIC_APPWRITE_CATEGORIES_COLLECTION_ID ||
   "blingd_categories";
+const SUBCATEGORIES_COLLECTION_ID = "blingd_subcategories";
 const DELIVERY_COLLECTION_ID =
   process.env.APPWRITE_DELIVERY_COLLECTION_ID ||
   process.env.NEXT_PUBLIC_APPWRITE_DELIVERY_COLLECTION_ID ||
@@ -88,7 +89,7 @@ function normalizeOrderStatus(status?: string | null) {
 
 function revalidatePublicData(collection: string) {
   if (collection === "settings") revalidateTag("storefront-media");
-  if (["products", "categories", "drops"].includes(collection)) {
+  if (["products", "categories", "subcategories", "drops"].includes(collection)) {
     revalidateTag("storefront-catalog");
   }
 }
@@ -159,6 +160,8 @@ export async function POST(req: Request) {
       collectionId = SETTINGS_COLLECTION_ID;
     } else if (collection === "categories") {
       collectionId = CATEGORIES_COLLECTION_ID;
+    } else if (collection === "subcategories") {
+      collectionId = SUBCATEGORIES_COLLECTION_ID;
     } else if (collection === "delivery") {
       collectionId = DELIVERY_COLLECTION_ID;
     } else if (collection === "drops") {
@@ -466,6 +469,24 @@ export async function POST(req: Request) {
       const requestedDocumentId = data?.$id;
       const sanitizedData = sanitizeDocumentData(data);
 
+      if (collection === "subcategories") {
+        const name = String(sanitizedData.name || "").trim();
+        const categoryId = String(sanitizedData.categoryId || "").trim();
+        if (!name || name.length > 255 || !categoryId) return NextResponse.json({ error: "Choose a category and enter a subcategory name." }, { status: 400 });
+        await databases.getDocument(DATABASE_ID, CATEGORIES_COLLECTION_ID, categoryId);
+        sanitizedData.name = name;
+        sanitizedData.categoryId = categoryId;
+      }
+
+      if (collection === "products") {
+        const subcategoryId = String(sanitizedData.subcategoryId || "").trim();
+        if (!subcategoryId) return NextResponse.json({ error: "Choose a subcategory for this product." }, { status: 400 });
+        const subcategory = await databases.getDocument(DATABASE_ID, SUBCATEGORIES_COLLECTION_ID, subcategoryId);
+        const category = await databases.getDocument(DATABASE_ID, CATEGORIES_COLLECTION_ID, subcategory.categoryId);
+        sanitizedData.category = category.name;
+        sanitizedData.subcategoryId = subcategoryId;
+      }
+
       if (collection === "products") {
         console.log(
           "  - Removing duplicate price/Price fields, keeping only 'Price' (Appwrite schema uses capital P)",
@@ -611,6 +632,23 @@ export async function POST(req: Request) {
               : [],
       });
 
+      if (collection === "subcategories") {
+        delete sanitizedData.categoryId;
+        if (sanitizedData.name !== undefined) {
+          sanitizedData.name = String(sanitizedData.name).trim();
+          if (!sanitizedData.name || sanitizedData.name.length > 255) return NextResponse.json({ error: "Enter a valid subcategory name." }, { status: 400 });
+        }
+      }
+
+      if (collection === "products" && sanitizedData.subcategoryId !== undefined) {
+        const subcategoryId = String(sanitizedData.subcategoryId || "").trim();
+        if (!subcategoryId) return NextResponse.json({ error: "Choose a subcategory for this product." }, { status: 400 });
+        const subcategory = await databases.getDocument(DATABASE_ID, SUBCATEGORIES_COLLECTION_ID, subcategoryId);
+        const category = await databases.getDocument(DATABASE_ID, CATEGORIES_COLLECTION_ID, subcategory.categoryId);
+        sanitizedData.category = category.name;
+        sanitizedData.subcategoryId = subcategoryId;
+      }
+
       if (collection === "orders" && sanitizedData.address !== undefined) {
         if (
           typeof sanitizedData.address !== "string" ||
@@ -663,6 +701,14 @@ export async function POST(req: Request) {
           },
           { status: 400 },
         );
+      }
+      if (collection === "subcategories") {
+        const assigned = await databases.listDocuments(DATABASE_ID, PRODUCTS_COLLECTION_ID, [Query.equal("subcategoryId", id), Query.limit(1)]);
+        if (assigned.total) return NextResponse.json({ error: "Move products out of this subcategory before deleting it." }, { status: 409 });
+      }
+      if (collection === "categories") {
+        const children = await databases.listDocuments(DATABASE_ID, SUBCATEGORIES_COLLECTION_ID, [Query.equal("categoryId", id), Query.limit(1)]);
+        if (children.total) return NextResponse.json({ error: "Delete or move this category's subcategories first." }, { status: 409 });
       }
       console.log("\n� AUDIT STEP 6-8 - Delete Document");
       console.log("  - Deleting document ID:", id);

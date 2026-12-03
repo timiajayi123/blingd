@@ -88,7 +88,7 @@ export default function CategoriesPage() {
           </Link>
           <div className="space-y-1">
             <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-black">Categories</h1>
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400">Manage product categories and size guides</p>
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400">Open a category to add its subcategories and size guide</p>
           </div>
         </div>
         <Link href="/admin/categories/new" className="flex items-center gap-2 px-6 py-4 bg-black text-white rounded-2xl font-bold uppercase tracking-widest text-xs hover:bg-zinc-800 transition-all shadow-xl shadow-black/10">
@@ -117,8 +117,8 @@ export default function CategoriesPage() {
                   {category.description && <p className="text-sm text-zinc-500">{category.description}</p>}
                 </div>
                 <div className="flex gap-2">
-                  <Link href={`/admin/categories/${category.$id}`} className="p-3 bg-zinc-50 text-zinc-500 rounded-xl hover:bg-zinc-100 hover:text-black transition-all">
-                    <Edit size={16} />
+                  <Link href={`/admin/categories/${category.$id}`} aria-label={`Manage ${category.name} and its subcategories`} className="flex items-center gap-2 p-3 bg-zinc-50 text-zinc-500 rounded-xl hover:bg-zinc-100 hover:text-black transition-all">
+                    <Edit size={16} /><span className="text-xs">Manage</span>
                   </Link>
                   <button onClick={() => handleDelete(category.$id)} disabled={deletingId === category.$id} className="p-3 bg-zinc-50 text-zinc-500 rounded-xl hover:bg-red-50 hover:text-red-500 transition-all disabled:opacity-50">
                     {deletingId === category.$id ? <Loader2 className="animate-spin" size={16} /> : <Trash2 size={16} />}

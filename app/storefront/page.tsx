@@ -3,6 +3,7 @@ import {
   getCachedStorefrontProducts,
 } from "@/lib/cachedCatalog";
 import StorefrontShopClient from "@/app/storefront/StorefrontShopClient";
+import { getServerSubcategories } from "@/lib/serverCatalog";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -17,9 +18,10 @@ export const revalidate = 900;
 
 export default async function StorefrontShopPage() {
   try {
-    const [products, categories] = await Promise.all([
+    const [products, categories, subcategories] = await Promise.all([
       getCachedStorefrontProducts(),
       getCachedStorefrontCategories(),
+      getServerSubcategories(),
     ]);
 
     // Filter out coming soon products for the main shop
@@ -32,6 +34,7 @@ export default async function StorefrontShopPage() {
           <StorefrontShopClient
             products={activeProducts}
             categories={categories}
+            subcategories={subcategories}
           />
         </div>
       </div>

@@ -18,6 +18,8 @@ export default function EditCategoryPage({ params }: { params: Promise<{ id: str
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
+  const [subcategories, setSubcategories] = useState<Array<{ $id: string; name: string }>>([]);
+  const [newSubcategory, setNewSubcategory] = useState('');
   const [formData, setFormData] = useState({
     name: '',
     description: '',
@@ -27,7 +29,26 @@ export default function EditCategoryPage({ params }: { params: Promise<{ id: str
 
   useEffect(() => {
     fetchCategory();
+    fetchSubcategories();
   }, [id]);
+
+  const fetchSubcategories = async () => {
+    const response = await fetch('/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'list', collection: 'subcategories' }) });
+    if (response.ok) {
+      const result = await response.json();
+      setSubcategories((result.documents || []).filter((row: { categoryId: string }) => row.categoryId === id));
+    } else toast.error('Could not load subcategories');
+  };
+
+  const addSubcategory = async () => {
+    const name = newSubcategory.trim();
+    if (!name) return;
+    const response = await fetch('/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'create', collection: 'subcategories', data: { name, categoryId: id } }) });
+    if (!response.ok) { toast.error((await response.json()).error || 'Could not add subcategory'); return; }
+    setNewSubcategory('');
+    await fetchSubcategories();
+    toast.success('Subcategory added');
+  };
 
   const fetchCategory = async () => {
     try {
@@ -209,6 +230,24 @@ export default function EditCategoryPage({ params }: { params: Promise<{ id: str
             {saving ? <Loader2 className="animate-spin" size={16} /> : <Save size={16} />}
             {saving ? 'Saving...' : 'Update Category'}
           </button>
+          <section className="space-y-4 rounded-2xl border border-zinc-100 bg-white p-6">
+            <h2 className="text-lg font-bold">Subcategories</h2>
+            <p className="text-sm text-zinc-500">Products are assigned to these subcategories.</p>
+            {subcategories.map((subcategory) => <div key={subcategory.$id} className="flex items-center gap-3">
+              <input aria-label="Subcategory name" defaultValue={subcategory.name} className="min-w-0 flex-1 rounded-xl border border-zinc-200 p-3 text-sm" onBlur={async (event) => {
+                const name = event.target.value.trim();
+                if (!name || name === subcategory.name) return;
+                const response = await fetch('/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'update', collection: 'subcategories', id: subcategory.$id, data: { name } }) });
+                if (response.ok) { toast.success('Subcategory renamed'); fetchSubcategories(); } else toast.error('Could not rename subcategory');
+              }} />
+              <button type="button" className="text-sm text-red-600" onClick={async () => {
+                if (!confirm('Delete this subcategory? Products assigned to it must be moved first.')) return;
+                const response = await fetch('/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'delete', collection: 'subcategories', id: subcategory.$id }) });
+                if (response.ok) { toast.success('Subcategory deleted'); fetchSubcategories(); } else toast.error((await response.json()).error || 'Could not delete subcategory');
+              }}>Delete</button>
+            </div>)}
+            <div className="flex gap-2"><input aria-label="New subcategory" value={newSubcategory} onChange={(event) => setNewSubcategory(event.target.value)} placeholder="New subcategory" className="min-w-0 flex-1 rounded-xl border border-zinc-200 p-3 text-sm" /><button type="button" onClick={addSubcategory} className="rounded-xl bg-black px-4 text-sm text-white">Add</button></div>
+          </section>
         </div>
       </div>
     </div>

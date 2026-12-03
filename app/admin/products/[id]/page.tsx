@@ -17,12 +17,15 @@ export default function EditProduct({ params }: { params: Promise<{ id: string }
   const [saving, setSaving] = useState(false);
   const [newSize, setNewSize] = useState('');
   const [drops, setDrops] = useState<any[]>([]);
+  const [categories, setCategories] = useState<Array<{ $id: string; name: string }>>([]);
+  const [subcategories, setSubcategories] = useState<Array<{ $id: string; name: string; categoryId: string }>>([]);
   const [formData, setFormData] = useState<any>({
     name: '',
     price: 0,
     long_description: '',
     short_description: '',
     category: '',
+    subcategoryId: '',
     stock: 0,
     position: 0,
     images: [],
@@ -38,7 +41,17 @@ export default function EditProduct({ params }: { params: Promise<{ id: string }
   useEffect(() => {
     fetchProduct();
     fetchDrops();
+    fetchCategories();
   }, [id]);
+
+  async function fetchCategories() {
+    try {
+      const [categoryResponse, subcategoryResponse] = await Promise.all(['categories', 'subcategories'].map((collection) => fetch('/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'list', collection }) })));
+      if (!categoryResponse.ok || !subcategoryResponse.ok) throw new Error();
+      setCategories((await categoryResponse.json()).documents || []);
+      setSubcategories((await subcategoryResponse.json()).documents || []);
+    } catch { toast.error('Could not load categories'); }
+  }
 
   async function fetchDrops() {
     try {
@@ -102,6 +115,7 @@ export default function EditProduct({ params }: { params: Promise<{ id: string }
         long_description: doc.long_description || doc.Long_Description || doc.description || '',
         short_description: doc.short_description || doc.Short_Description || '',
         category: doc.category || doc.Category || '',
+        subcategoryId: doc.subcategoryId || '',
         stock: doc.stock || doc.Stock || 0,
         position: doc.position || 0,
         images: ensureArray(doc.images || doc.Images),
@@ -120,6 +134,7 @@ export default function EditProduct({ params }: { params: Promise<{ id: string }
   }
 
   const handleSave = async () => {
+    if (!formData.subcategoryId) { toast.error('Choose a subcategory for this product.'); return; }
     try {
       setSaving(true);
       const finalImages = await imageUploadRef.current?.prepareImagesForSave() || formData.images;
@@ -139,6 +154,7 @@ export default function EditProduct({ params }: { params: Promise<{ id: string }
             long_description: formData.long_description,
             short_description: formData.short_description,
             category: formData.category,
+            subcategoryId: formData.subcategoryId,
             stock: Number(formData.stock),
             images: finalImages,
             sizes: formData.sizes,
@@ -269,12 +285,13 @@ export default function EditProduct({ params }: { params: Promise<{ id: string }
               </div>
               <div className="space-y-3 lg:space-y-4">
                 <label className="text-[10px] font-bold uppercase tracking-widest text-zinc-500 ml-1">Category</label>
-                <input 
-                  type="text"
+                <select
                   value={formData.category}
-                  onChange={(e) => setFormData({...formData, category: e.target.value})}
+                  onChange={(e) => setFormData({...formData, category: e.target.value, subcategoryId: ''})}
                   className="w-full bg-white border border-zinc-100 px-5 lg:px-6 py-4 lg:py-5 rounded-2xl text-sm font-bold outline-none focus:border-black/10 focus:shadow-xl focus:shadow-zinc-100 transition-all text-black"
-                />
+                ><option value="">Select a category</option>{formData.category && !categories.some((category) => category.name === formData.category) && <option value={formData.category}>{formData.category}</option>}{categories.map((category) => <option key={category.$id} value={category.name}>{category.name}</option>)}</select>
+                <label className="block text-[10px] font-bold uppercase tracking-widest text-zinc-500">Subcategory</label>
+                <select value={formData.subcategoryId} onChange={(e) => setFormData({ ...formData, subcategoryId: e.target.value })} className="w-full rounded-2xl border border-zinc-100 bg-white px-5 py-4 text-sm text-black" required><option value="">Select a subcategory</option>{subcategories.filter((sub) => categories.some((category) => category.$id === sub.categoryId && category.name === formData.category)).map((sub) => <option key={sub.$id} value={sub.$id}>{sub.name}</option>)}</select>
               </div>
               <div className="space-y-3 lg:space-y-4">
                 <label className="text-[10px] font-bold uppercase tracking-widest text-zinc-500 ml-1">Stock Level</label>

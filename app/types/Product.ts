@@ -9,6 +9,7 @@ export interface Product {
   images: string[];
   stock: number;
   category: string;
+  subcategoryId?: string;
   colors: string[];
   sizes?: string[];
   freeDelivery?: boolean;

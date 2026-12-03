@@ -87,6 +87,7 @@ export const mapAppwriteProduct = (item: any) => {
     images: images.length > 0 ? images : ["/placeholder.svg"],
     stock: stock,
     category: category,
+    subcategoryId: item.subcategoryId || "",
     freeDelivery: item.freeDelivery ?? item.FreeDelivery ?? false,
     preOrder: item.preOrder ?? item.preorder ?? item.PreOrder ?? false,
     sizes: ensureArray(rawSizes),
