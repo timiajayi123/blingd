@@ -6,6 +6,7 @@ import {
   filterProductsByLiveDrops,
   type DropRecord,
 } from "@/lib/dropAvailability";
+import { mapAppwriteProduct } from "@/lib/mapAppwriteProduct";
 import { unstable_cache } from "next/cache";
 
 export type CatalogProductDocument = Models.Document & {
@@ -55,6 +56,34 @@ export async function getPublicCatalogProducts() {
   ]);
 
   return filterProductsByLiveDrops(products, drops);
+}
+
+/**
+ * Server-safe catalog loader used by public pages. The browser Appwrite SDK
+ * cannot be used from a Next.js server component (it eventually calls fetch
+ * with an invalid callback under the Node runtime), so public rendering uses
+ * the server SDK and API key instead.
+ *
+ * Drops are optional for the storefront. Older BLING'D projects may not have
+ * the legacy drops collection, so a missing collection must not take the
+ * entire shop down.
+ */
+export async function getServerCatalogProducts() {
+  const products = await listAllDocuments<CatalogProductDocument>(
+    Config.productsCollectionId,
+  );
+
+  let visibleProducts = products;
+  try {
+    const drops = await listAllDocuments<Models.Document & DropRecord>(
+      Config.dropsCollectionId,
+    );
+    visibleProducts = filterProductsByLiveDrops(products, drops);
+  } catch (error) {
+    console.warn("BLING'D drops unavailable; serving catalog products", error);
+  }
+
+  return visibleProducts.map(mapAppwriteProduct);
 }
 
 export const getServerCategories = unstable_cache(
