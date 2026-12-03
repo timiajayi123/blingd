@@ -158,13 +158,13 @@ export default function AdminLayout({
     <div className="blingd-admin min-h-screen bg-[#fcfcfc] text-black flex flex-col lg:flex-row font-sans">
       {/* Sidebar - Desktop */}
       <aside className="hidden lg:flex w-72 bg-white border-r border-zinc-100 flex-col fixed inset-y-0 shadow-sm">
-        <div className="p-10">
+        <div className="p-8">
           <Link href="/" className="flex items-center gap-4">
-            <div className="w-10 h-10 bg-black rounded-xl flex items-center justify-center p-1">
-              <LogoSVG color="white" size={28} />
+            <div className="flex h-16 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-black">
+              <LogoSVG color="white" size={42} />
             </div>
             <div className="flex flex-col">
-              <span className="text-sm font-bold tracking-tight">Admin Panel</span>
+              <span className="text-sm font-bold tracking-tight">BLING’D Admin</span>
               <span className="text-[10px] text-zinc-400 uppercase tracking-widest font-medium">Control Center</span>
             </div>
           </Link>
@@ -208,10 +208,10 @@ export default function AdminLayout({
       {/* Header - Mobile */}
       <header className="lg:hidden bg-white border-b border-zinc-100 p-6 sticky top-0 z-[100] flex justify-between items-center">
         <Link href="/" className="flex items-center gap-3">
-          <div className="w-8 h-8 bg-black rounded-lg flex items-center justify-center p-0.5">
-            <LogoSVG color="white" size={22} />
+          <div className="flex h-11 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-black">
+            <LogoSVG color="white" size={28} />
           </div>
-          <span className="text-sm font-bold tracking-tight">Admin Panel</span>
+          <span className="text-sm font-bold tracking-tight">BLING’D Admin</span>
         </Link>
         <button 
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}

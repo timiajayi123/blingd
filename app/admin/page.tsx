@@ -82,7 +82,7 @@ export default function AdminDashboard() {
             Overview
           </h1>
           <div className="flex items-center gap-4 text-[10px] font-bold tracking-[0.2em] uppercase text-zinc-400">
-            Welcome back to the control center
+            Welcome Blings
           </div>
         </div>
         
