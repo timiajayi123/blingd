@@ -391,7 +391,7 @@ export default function NewProduct() {
                   onChange={(e) => setFormData({ ...formData, dropId: e.target.value })}
                   className="w-full bg-white border border-zinc-100 px-5 lg:px-6 py-4 lg:py-5 rounded-2xl text-sm font-bold outline-none focus:border-black/10 text-black"
                 >
-                  {drops.map((drop) => <option key={drop.$id} value={drop.$id}>{drop.name}{drop.enabled ? '' : ' (Disabled)'}</option>)}
+                  {drops.map((drop) => <option key={drop.$id} value={drop.source_record_id || drop.$id}>{drop.name}{(drop.enabled ?? String(drop.status || '').toLowerCase() === 'active') ? '' : ' (Disabled)'}</option>)}
                 </select>
               </div>
             </div>

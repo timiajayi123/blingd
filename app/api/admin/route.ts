@@ -483,6 +483,7 @@ export async function POST(req: Request) {
 
       if (collection === "drops" && DROPS_COLLECTION_ID === "commerce_drops") {
         const enabled = Boolean(sanitizedData.enabled);
+        sanitizedData.project_id = process.env.APPWRITE_COMMERCE_PROJECT_ID || "blingd";
         sanitizedData.status = sanitizedData.status || (enabled ? "active" : "draft");
         if (sanitizedData.launchAt !== undefined) {
           sanitizedData.starts_at = sanitizedData.launchAt;

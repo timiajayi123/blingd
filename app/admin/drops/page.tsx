@@ -24,6 +24,8 @@ const emptyForm = {
 const slugify = (value: string) => value.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 const getProductName = (product: any) => product.name || product.Name || 'Unnamed product';
+const getDropKeys = (drop: any) => [drop?.$id, drop?.source_record_id].filter(Boolean).map(String);
+const productBelongsToDrop = (product: any, drop: any) => getDropKeys(drop).includes(String(product.dropId || 'project_0'));
 
 const getDropStatus = (drop: any) => {
   if (drop?.enabled === undefined) return String(drop?.status || '').toLowerCase() === 'active' ? 'Live' : 'Disabled';
@@ -102,12 +104,6 @@ export default function AdminDropsPage() {
   const [savedProductOrder, setSavedProductOrder] = useState<string[]>([]);
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
 
-  const counts = useMemo(() => products.reduce((result: Record<string, number>, product) => {
-    const dropId = product.dropId || 'project_0';
-    result[dropId] = (result[dropId] || 0) + 1;
-    return result;
-  }, {}), [products]);
-
   const selectedDrop = useMemo(
     () => drops.find((drop) => drop.$id === editingId) || null,
     [drops, editingId],
@@ -115,13 +111,13 @@ export default function AdminDropsPage() {
 
   const selectedProducts = useMemo(() => {
     if (!editingId) return [];
-    const assigned = products.filter((product) => (product.dropId || 'project_0') === editingId);
+    const assigned = products.filter((product) => productBelongsToDrop(product, selectedDrop));
     const byId = new Map(assigned.map((product) => [product.$id, product]));
     return dropProductOrder.map((id) => byId.get(id)).filter(Boolean);
   }, [products, editingId, dropProductOrder]);
 
   const getOrderedDropProducts = (dropId: string) => products
-    .filter((product) => (product.dropId || 'project_0') === dropId)
+    .filter((product) => productBelongsToDrop(product, drops.find((drop) => drop.$id === dropId)))
     .sort((a, b) => Number(a.dropOrder ?? Number.MAX_SAFE_INTEGER) - Number(b.dropOrder ?? Number.MAX_SAFE_INTEGER) || String(a.$createdAt || '').localeCompare(String(b.$createdAt || '')));
 
   useEffect(() => {
@@ -266,7 +262,7 @@ export default function AdminDropsPage() {
               <p className="mt-3 min-h-10 text-center text-sm leading-5 text-black">{drop.description || 'No description added.'}</p>
               <div className="mt-7 flex items-center justify-between border-t border-zinc-100 pt-5">
                 <button onClick={() => openEdit(drop)} className="text-left" aria-label={`View products in ${drop.name}`}>
-                  <p className="text-xl font-black">{counts[drop.$id] || 0}</p>
+                  <p className="text-xl font-black">{products.filter((product) => productBelongsToDrop(product, drop)).length}</p>
                   <p className="text-[8px] font-bold uppercase tracking-widest text-black underline decoration-black underline-offset-4">View products</p>
                 </button>
                 <div className="flex gap-2">
