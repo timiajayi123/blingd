@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import ProductItem from "@/app/myReusableComponents/ProductItem";
-import ShopSampleGrid from "@/components/shop/ShopSampleGrid";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -229,7 +228,9 @@ export default function StorefrontShopClient({
               )}
             </AnimatePresence>
           </div>
-          <ShopSampleGrid />
+          <p className="px-6 py-16 text-center text-xs font-mono uppercase tracking-[0.2em] text-white/45">
+            No products available yet.
+          </p>
         </div>
       </div>
     );
@@ -350,7 +351,6 @@ export default function StorefrontShopClient({
         </AnimatePresence>
       </div>
 
-      <ShopSampleGrid />
       <div
         className="grid grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-8 sm:gap-y-20"
       >
