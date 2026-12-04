@@ -86,11 +86,14 @@ export async function getServerCatalogProducts() {
     const drops = await listAllDocuments<AppwriteDocument & DropRecord>(
       Config.dropsCollectionId,
     );
+    const projectDrops = drops.filter(
+      (drop) => !drop.project_id || drop.project_id === (process.env.APPWRITE_COMMERCE_PROJECT_ID || "blingd"),
+    );
     // Only apply drop gating when an active drop actually references one of
     // the legacy product drop IDs. The commerce hub contains historical drops
     // for other projects; those must not hide BLING'D's existing catalog.
     const liveDropIds = new Set(
-      drops
+      projectDrops
         .filter((drop) => {
           const enabled = drop.enabled !== undefined
             ? Boolean(drop.enabled)
@@ -100,7 +103,7 @@ export async function getServerCatalogProducts() {
         .flatMap((drop) => [drop.$id, drop.source_record_id].filter(Boolean) as string[]),
     );
     if (products.some((product) => liveDropIds.has(product.dropId || 'project_0'))) {
-      visibleProducts = filterProductsByLiveDrops(products, drops);
+      visibleProducts = filterProductsByLiveDrops(products, projectDrops);
     }
   } catch (error) {
     console.warn("BLING'D drops unavailable; serving catalog products", error);

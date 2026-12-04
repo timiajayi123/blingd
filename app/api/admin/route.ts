@@ -33,6 +33,7 @@ const DROPS_COLLECTION_ID =
   process.env.APPWRITE_DROPS_COLLECTION_ID ||
   process.env.NEXT_PUBLIC_APPWRITE_DROPS_COLLECTION_ID ||
   "commerce_drops";
+const COMMERCE_PROJECT_ID = process.env.APPWRITE_COMMERCE_PROJECT_ID || "blingd";
 
 // ============================================================================
 // AUDIT HELPER: Safe error logging
@@ -220,6 +221,10 @@ export async function POST(req: Request) {
         } else {
           finalQueries.push(Query.orderAsc(body.orderBy));
         }
+      }
+
+      if (collection === "drops" && DROPS_COLLECTION_ID === "commerce_drops") {
+        finalQueries.push(Query.equal("project_id", [COMMERCE_PROJECT_ID]));
       }
 
       finalQueries.push(Query.limit(1000));
@@ -483,7 +488,7 @@ export async function POST(req: Request) {
 
       if (collection === "drops" && DROPS_COLLECTION_ID === "commerce_drops") {
         const enabled = Boolean(sanitizedData.enabled);
-        sanitizedData.project_id = process.env.APPWRITE_COMMERCE_PROJECT_ID || "blingd";
+        sanitizedData.project_id = COMMERCE_PROJECT_ID;
         sanitizedData.status = sanitizedData.status || (enabled ? "active" : "draft");
         if (sanitizedData.launchAt !== undefined) {
           sanitizedData.starts_at = sanitizedData.launchAt;

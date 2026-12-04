@@ -503,9 +503,12 @@ export async function getAllProducts(
           Query.limit(100),
         ]),
       );
+      const projectDrops = drops.documents.filter((drop: any) =>
+        !drop.project_id || drop.project_id === (process.env.NEXT_PUBLIC_APPWRITE_COMMERCE_PROJECT_ID || "blingd"),
+      );
       allProducts = filterProductsByLiveDrops(
         allProducts,
-        drops.documents as any,
+        projectDrops as any,
       );
     }
 

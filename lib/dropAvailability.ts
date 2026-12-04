@@ -1,5 +1,6 @@
 export type DropRecord = {
   $id: string;
+  project_id?: string | null;
   source_record_id?: string | null;
   name?: string;
   enabled?: boolean | string;
