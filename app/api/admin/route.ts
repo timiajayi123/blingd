@@ -491,6 +491,9 @@ export async function POST(req: Request) {
         console.log(
           "  - Removing duplicate price/Price fields, keeping only 'Price' (Appwrite schema uses capital P)",
         );
+        // The live products collection has no position attribute. Older
+        // product forms still send it, so omit it before schema validation.
+        delete sanitizedData.position;
         if (sanitizedData.Price !== undefined) {
           delete sanitizedData.price;
         } else if (sanitizedData.price !== undefined) {
@@ -672,6 +675,8 @@ export async function POST(req: Request) {
         console.log(
           "  - Removing duplicate price/Price fields, keeping only 'Price' (Appwrite schema uses capital P)",
         );
+        // Keep product updates compatible with the existing collection schema.
+        delete sanitizedData.position;
         if (sanitizedData.Price !== undefined) {
           delete sanitizedData.price;
         } else if (sanitizedData.price !== undefined) {
