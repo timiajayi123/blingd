@@ -75,7 +75,7 @@ export const SETTINGS_COLLECTION_ID =
   process.env.NEXT_PUBLIC_APPWRITE_SETTINGS_COLLECTION_ID ||
   "storefront_settings";
 export const DROPS_COLLECTION_ID =
-  process.env.NEXT_PUBLIC_APPWRITE_DROPS_COLLECTION_ID || "storefront_drops";
+  process.env.NEXT_PUBLIC_APPWRITE_DROPS_COLLECTION_ID || "commerce_drops";
 
 // ==========================
 // 🔹 Orders

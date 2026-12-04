@@ -36,7 +36,7 @@ export const Config = {
       : "blingd_settings",
   categoriesCollectionId: process.env.APPWRITE_CATEGORIES_COLLECTION_ID || process.env.NEXT_PUBLIC_APPWRITE_CATEGORIES_COLLECTION_ID || "blingd_categories",
   deliveryCollectionId: process.env.APPWRITE_DELIVERY_COLLECTION_ID || process.env.NEXT_PUBLIC_APPWRITE_DELIVERY_COLLECTION_ID || "storefront_delivery",
-  dropsCollectionId: process.env.APPWRITE_DROPS_COLLECTION_ID || process.env.NEXT_PUBLIC_APPWRITE_DROPS_COLLECTION_ID || "storefront_drops",
+  dropsCollectionId: process.env.APPWRITE_DROPS_COLLECTION_ID || process.env.NEXT_PUBLIC_APPWRITE_DROPS_COLLECTION_ID || "commerce_drops",
   billingCollectionId: process.env.APPWRITE_BILLING_COLLECTION_ID || "storefront_billing_services",
   bucketId: process.env.NEXT_PUBLIC_APPWRITE_BUCKET_ID || "storefront_media",
   projectId: process.env.NEXT_PUBLIC_APPWRITE_PROJECT || "6abbe74100349fb57ed4",

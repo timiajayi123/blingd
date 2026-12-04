@@ -26,6 +26,7 @@ const slugify = (value: string) => value.toLowerCase().trim().replace(/[^a-z0-9]
 const getProductName = (product: any) => product.name || product.Name || 'Unnamed product';
 
 const getDropStatus = (drop: any) => {
+  if (drop?.enabled === undefined) return String(drop?.status || '').toLowerCase() === 'active' ? 'Live' : 'Disabled';
   if (!drop?.enabled) return 'Disabled';
   return isDropLive(drop) ? 'Live' : 'Scheduled';
 };
@@ -34,7 +35,7 @@ const getDropStatusClass = (drop: any) => {
   const status = getDropStatus(drop);
   if (status === 'Live') return 'border-emerald-200 bg-emerald-50 text-emerald-700';
   if (status === 'Scheduled') return 'border-amber-200 bg-amber-50 text-amber-700';
-  return 'border-zinc-200 bg-zinc-50 text-zinc-500';
+  return 'border-zinc-200 bg-zinc-50 text-black';
 };
 
 const getProductImage = (product: any) => {
@@ -79,11 +80,11 @@ function SortableDropProduct({ product, index }: { product: any; index: number }
 
   return (
     <div ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition }} className={`flex items-center gap-4 py-3 ${isDragging ? 'relative z-10 bg-zinc-50 opacity-60' : ''}`}>
-      <button type="button" aria-label={`Drag ${getProductName(product)} to reorder`} {...attributes} {...listeners} className="touch-none shrink-0 p-2 text-zinc-400 transition hover:text-black"><GripVertical size={18} /></button>
+      <button type="button" aria-label={`Drag ${getProductName(product)} to reorder`} {...attributes} {...listeners} className="touch-none shrink-0 p-2 text-black transition hover:text-black"><GripVertical size={18} /></button>
       <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-black text-[10px] font-black text-white">{index + 1}</span>
       <img src={getProductImage(product)} alt={getProductName(product)} className="h-16 w-14 shrink-0 bg-zinc-100 object-cover" onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = '/placeholder.svg'; }} />
-      <div className="min-w-0 flex-1"><p className="truncate text-sm font-black text-black">{getProductName(product)}</p><p className="mt-1 text-[10px] font-medium uppercase tracking-wider text-zinc-400">{product.category || product.Category || 'Uncategorised'}</p></div>
-      <div className="shrink-0 text-right"><p className="text-xs font-black">NGN {price.toLocaleString()}</p><p className="mt-1 text-[9px] font-bold uppercase tracking-wider text-zinc-400">{Number(product.stock ?? product.Stock ?? 0)} in stock</p></div>
+      <div className="min-w-0 flex-1"><p className="truncate text-sm font-black text-black">{getProductName(product)}</p><p className="mt-1 text-[10px] font-medium uppercase tracking-wider text-black">{product.category || product.Category || 'Uncategorised'}</p></div>
+      <div className="shrink-0 text-right"><p className="text-xs font-black text-black">NGN {price.toLocaleString()}</p><p className="mt-1 text-[9px] font-bold uppercase tracking-wider text-black">{Number(product.stock ?? product.Stock ?? 0)} in stock</p></div>
     </div>
   );
 }
@@ -138,7 +139,12 @@ export default function AdminDropsPage() {
         adminRequest({ action: 'list', collection: 'drops', orderBy: 'position', orderDirection: 'asc' }),
         adminRequest({ action: 'list', collection: 'products' }),
       ]);
-      setDrops(dropResult.documents || []);
+      setDrops((dropResult.documents || []).map((drop: any) => ({
+        ...drop,
+        enabled: drop.enabled !== undefined ? Boolean(drop.enabled) : String(drop.status || '').toLowerCase() === 'active',
+        launchAt: drop.launchAt || drop.starts_at || '',
+        position: Number(drop.position ?? drop.$sequence ?? 0),
+      })));
       setProducts(productResult.documents || []);
     } catch (error: any) {
       toast.error(error.message || 'Could not load drops');
@@ -235,9 +241,9 @@ export default function AdminDropsPage() {
     <div className="space-y-8 pb-24">
       <header className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="mb-2 text-[9px] font-bold uppercase tracking-[0.25em] text-zinc-400">Release control</p>
+          <p className="mb-2 text-[9px] font-bold uppercase tracking-[0.25em] text-black">Release control</p>
           <h1 className="text-4xl font-black tracking-tight">Drops</h1>
-          <p className="mt-3 max-w-xl text-sm text-zinc-500">Disable a drop to hide all of its products from customers without deleting anything.</p>
+          <p className="mt-3 max-w-xl text-sm text-black">Disable a drop to hide all of its products from customers without deleting anything.</p>
         </div>
         <button onClick={openNew} className="inline-flex items-center justify-center gap-2 rounded-2xl bg-black px-6 py-4 text-[10px] font-bold uppercase tracking-widest text-white">
           <Plus size={16} /> New Drop
@@ -257,14 +263,14 @@ export default function AdminDropsPage() {
                 </span>
               </div>
               <h2 className="mt-8 text-center text-3xl font-black text-black sm:text-4xl">{drop.name}</h2>
-              <p className="mt-3 min-h-10 text-center text-sm leading-5 text-zinc-500">{drop.description || 'No description added.'}</p>
+              <p className="mt-3 min-h-10 text-center text-sm leading-5 text-black">{drop.description || 'No description added.'}</p>
               <div className="mt-7 flex items-center justify-between border-t border-zinc-100 pt-5">
                 <button onClick={() => openEdit(drop)} className="text-left" aria-label={`View products in ${drop.name}`}>
                   <p className="text-xl font-black">{counts[drop.$id] || 0}</p>
-                  <p className="text-[8px] font-bold uppercase tracking-widest text-zinc-400 underline decoration-zinc-300 underline-offset-4">View products</p>
+                  <p className="text-[8px] font-bold uppercase tracking-widest text-black underline decoration-black underline-offset-4">View products</p>
                 </button>
                 <div className="flex gap-2">
-                  <button onClick={() => openEdit(drop)} aria-label={`Edit ${drop.name}`} className="rounded-xl bg-zinc-50 p-3 text-zinc-500 hover:text-black"><Pencil size={16} /></button>
+                  <button onClick={() => openEdit(drop)} aria-label={`Edit ${drop.name}`} className="rounded-xl bg-zinc-50 p-3 text-black hover:text-black"><Pencil size={16} /></button>
                   <button onClick={() => toggleDrop(drop)} aria-label={`${drop.enabled ? 'Disable' : 'Enable'} ${drop.name}`} className={`rounded-xl p-3 ${drop.enabled ? 'bg-red-50 text-red-500' : 'bg-black text-white'}`}><Power size={16} /></button>
                 </div>
               </div>
@@ -278,7 +284,7 @@ export default function AdminDropsPage() {
           <div role="dialog" aria-modal="true" aria-labelledby="drop-modal-title" className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 sm:p-9">
             <div className="relative mb-8 min-h-12 px-12 text-center">
               <div>
-                <p className="text-[9px] font-bold uppercase tracking-widest text-zinc-400">{editingId ? 'Drop details' : 'Create drop'}</p>
+                <p className="text-[9px] font-bold uppercase tracking-widest text-black">{editingId ? 'Drop details' : 'Create drop'}</p>
                 <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
                   <h2 id="drop-modal-title" className="text-3xl font-black text-black sm:text-4xl">
                     {editingId ? selectedDrop?.name || form.name : 'New drop'}
@@ -300,8 +306,8 @@ export default function AdminDropsPage() {
               <textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Drop description" rows={3} className="w-full resize-none rounded-2xl border border-zinc-200 px-5 py-4 text-sm outline-none focus:border-black" />
               <input value={form.coverImage} onChange={(e) => setForm({ ...form, coverImage: e.target.value })} placeholder="Cover image URL (optional)" className="w-full rounded-2xl border border-zinc-200 px-5 py-4 text-sm outline-none focus:border-black" />
               <div className="grid gap-4 sm:grid-cols-2">
-                <label className="space-y-2 text-[9px] font-bold uppercase tracking-widest text-zinc-400">Launch time<input type="datetime-local" value={form.launchAt} onChange={(e) => setForm({ ...form, launchAt: e.target.value })} className="w-full rounded-2xl border border-zinc-200 px-4 py-4 text-sm font-normal normal-case tracking-normal text-black outline-none" /></label>
-                <label className="space-y-2 text-[9px] font-bold uppercase tracking-widest text-zinc-400">Position<input type="number" value={form.position} onChange={(e) => setForm({ ...form, position: Number(e.target.value) })} className="w-full rounded-2xl border border-zinc-200 px-4 py-4 text-sm text-black outline-none" /></label>
+                <label className="space-y-2 text-[9px] font-bold uppercase tracking-widest text-black">Launch time<input type="datetime-local" value={form.launchAt} onChange={(e) => setForm({ ...form, launchAt: e.target.value })} className="w-full rounded-2xl border border-zinc-200 px-4 py-4 text-sm font-normal normal-case tracking-normal text-black outline-none" /></label>
+                <label className="space-y-2 text-[9px] font-bold uppercase tracking-widest text-black">Position<input type="number" value={form.position} onChange={(e) => setForm({ ...form, position: Number(e.target.value) })} className="w-full rounded-2xl border border-zinc-200 px-4 py-4 text-sm text-black outline-none" /></label>
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className="flex items-center justify-between rounded-2xl border border-zinc-200 p-4 text-sm font-semibold">Enabled<input type="checkbox" checked={form.enabled} onChange={(e) => setForm({ ...form, enabled: e.target.checked })} className="h-5 w-5" /></label>
@@ -328,7 +334,7 @@ export default function AdminDropsPage() {
                     </DndContext>
                   </div>
                 ) : (
-                  <div className="mt-4 border border-dashed border-zinc-300 px-5 py-8 text-center text-sm text-zinc-400">
+                  <div className="mt-4 border border-dashed border-zinc-300 px-5 py-8 text-center text-sm text-black">
                     No products are assigned to this drop yet.
                   </div>
                 )}

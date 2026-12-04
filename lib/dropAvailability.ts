@@ -1,8 +1,11 @@
 export type DropRecord = {
   $id: string;
+  source_record_id?: string | null;
   name?: string;
   enabled?: boolean | string;
+  status?: string | null;
   launchAt?: string | null;
+  starts_at?: string | null;
 };
 
 export const DEFAULT_DROP_ID = 'project_0';
@@ -11,9 +14,13 @@ const asBoolean = (value: unknown) =>
   typeof value === 'string' ? value.toLowerCase() === 'true' : Boolean(value);
 
 export function isDropLive(drop: DropRecord, now = Date.now()) {
-  if (!asBoolean(drop.enabled)) return false;
-  if (!drop.launchAt) return true;
-  const launchTime = new Date(drop.launchAt).getTime();
+  const enabled = drop.enabled !== undefined
+    ? asBoolean(drop.enabled)
+    : String(drop.status || '').toLowerCase() === 'active';
+  if (!enabled) return false;
+  const launchAt = drop.launchAt ?? drop.starts_at;
+  if (!launchAt) return true;
+  const launchTime = new Date(launchAt).getTime();
   return Number.isFinite(launchTime) && launchTime <= now;
 }
 
@@ -22,6 +29,6 @@ export function getProductDropId(product: { dropId?: string | null }) {
 }
 
 export function filterProductsByLiveDrops<T extends { dropId?: string | null }>(products: T[], drops: DropRecord[]) {
-  const liveIds = new Set(drops.filter((drop) => isDropLive(drop)).map((drop) => drop.$id));
+  const liveIds = new Set(drops.filter((drop) => isDropLive(drop)).flatMap((drop) => [drop.$id, drop.source_record_id].filter(Boolean) as string[]));
   return products.filter((product) => liveIds.has(getProductDropId(product)));
 }

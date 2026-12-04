@@ -32,7 +32,7 @@ const DELIVERY_COLLECTION_ID =
 const DROPS_COLLECTION_ID =
   process.env.APPWRITE_DROPS_COLLECTION_ID ||
   process.env.NEXT_PUBLIC_APPWRITE_DROPS_COLLECTION_ID ||
-  "storefront_drops";
+  "commerce_drops";
 
 // ============================================================================
 // AUDIT HELPER: Safe error logging
@@ -211,7 +211,10 @@ export async function POST(req: Request) {
       }
 
       // Handle orderBy/orderDirection
-      if (body.orderBy) {
+      // commerce_drops uses Appwrite's sequence metadata rather than the
+      // legacy `position` attribute. Ignore that old sort request and let the
+      // admin page order records by creation sequence.
+      if (body.orderBy && !(collection === "drops" && body.orderBy === "position")) {
         if (body.orderDirection === "desc") {
           finalQueries.push(Query.orderDesc(body.orderBy));
         } else {
@@ -478,6 +481,19 @@ export async function POST(req: Request) {
         sanitizedData.categoryId = categoryId;
       }
 
+      if (collection === "drops" && DROPS_COLLECTION_ID === "commerce_drops") {
+        const enabled = Boolean(sanitizedData.enabled);
+        sanitizedData.status = sanitizedData.status || (enabled ? "active" : "draft");
+        if (sanitizedData.launchAt !== undefined) {
+          sanitizedData.starts_at = sanitizedData.launchAt;
+          delete sanitizedData.launchAt;
+        }
+        delete sanitizedData.enabled;
+        delete sanitizedData.featured;
+        delete sanitizedData.coverImage;
+        delete sanitizedData.position;
+      }
+
       if (collection === "products") {
         const subcategoryId = String(sanitizedData.subcategoryId || "").trim();
         if (!subcategoryId) return NextResponse.json({ error: "Choose a subcategory for this product." }, { status: 400 });
@@ -641,6 +657,20 @@ export async function POST(req: Request) {
           sanitizedData.name = String(sanitizedData.name).trim();
           if (!sanitizedData.name || sanitizedData.name.length > 255) return NextResponse.json({ error: "Enter a valid subcategory name." }, { status: 400 });
         }
+      }
+
+      if (collection === "drops" && DROPS_COLLECTION_ID === "commerce_drops") {
+        if (sanitizedData.enabled !== undefined) {
+          sanitizedData.status = sanitizedData.enabled ? "active" : "draft";
+          delete sanitizedData.enabled;
+        }
+        if (sanitizedData.launchAt !== undefined) {
+          sanitizedData.starts_at = sanitizedData.launchAt;
+          delete sanitizedData.launchAt;
+        }
+        delete sanitizedData.featured;
+        delete sanitizedData.coverImage;
+        delete sanitizedData.position;
       }
 
       if (collection === "products" && sanitizedData.subcategoryId !== undefined) {
