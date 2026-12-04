@@ -26,12 +26,13 @@ function periodLabel(key: string, group: "day" | "month") {
   return new Intl.DateTimeFormat("en-NG", { timeZone: TIME_ZONE, ...(group === "month" ? { month: "short", year: "numeric" } : { day: "numeric", month: "short" }) }).format(date);
 }
 
-async function listAll(collectionId: string, newestFirst = false) {
+async function listAll(collectionId: string, newestFirst = false, projectScoped = false) {
   const documents: any[] = [];
   let offset = 0;
   const limit = 100;
   while (true) {
     const queries = [Query.limit(limit), Query.offset(offset)];
+    if (projectScoped) queries.push(Query.equal("project_id", [process.env.APPWRITE_COMMERCE_PROJECT_ID || "blingd"]));
     if (newestFirst) queries.unshift(Query.orderDesc("$createdAt"));
     const page = await serverDatabase.listDocuments(Config.databaseId, collectionId, queries);
     documents.push(...page.documents);
@@ -39,6 +40,39 @@ async function listAll(collectionId: string, newestFirst = false) {
     if (!page.documents.length || documents.length >= page.total) break;
   }
   return documents;
+}
+
+async function loadRevenueOrders() {
+  if (Config.ordersCollectionId !== "commerce_orders") {
+    try {
+      return await listAll(Config.ordersCollectionId, true);
+    } catch (error: any) {
+      if (error?.type !== "collection_not_found") throw error;
+    }
+  }
+  const [orders, items] = await Promise.all([
+    listAll("commerce_orders", true, true),
+    listAll("commerce_order_items", false, true),
+  ]);
+  return orders.filter((order) => ["paid", "completed", "succeeded"].includes(String(order.payment_status || "").toLowerCase())).map((order) => ({
+    ...order,
+    orderNumber: order.order_number,
+    customerName: order.customer_name,
+    customerEmail: order.customer_email,
+    total: Number(order.total_minor || 0) / 100,
+    $createdAt: order.placed_at || order.$createdAt,
+    items: JSON.stringify({
+      lineItems: items.filter((item) => item.order_id === order.$id).map((item) => ({
+        productId: item.product_id, name: item.title, quantity: item.quantity,
+        price: Number(item.unit_price_minor || 0) / 100,
+      })),
+      paymentBreakdown: {
+        subtotal: Number(order.subtotal_minor || 0) / 100,
+        deliveryPrice: Number(order.delivery_minor || 0) / 100,
+        discount: Number(order.discount_minor || 0) / 100,
+      },
+    }),
+  }));
 }
 
 function storedProductPrice(product: any) {
@@ -63,12 +97,15 @@ export async function GET(request: Request) {
     const previousStart = days && start ? new Date(start.getTime() - days * 24 * 60 * 60 * 1000) : null;
 
     const [rawOrders, products, drops] = await Promise.all([
-      listAll(Config.ordersCollectionId, true),
+      loadRevenueOrders(),
       listAll(Config.productsCollectionId),
-      listAll(Config.dropsCollectionId),
+      listAll(Config.dropsCollectionId, false, Config.dropsCollectionId === "commerce_drops"),
     ]);
     const productMap = new Map(products.map((product: any) => [String(product.$id), product]));
     const dropMap = new Map(drops.map((drop: any) => [String(drop.$id), drop]));
+    for (const drop of drops) {
+      if (drop.source_record_id) dropMap.set(String(drop.source_record_id), drop);
+    }
 
     const orders = rawOrders.map((order: any) => {
       const parsed = parseOrderPayload(order.items);
@@ -77,7 +114,8 @@ export async function GET(request: Request) {
       const allocations = parsed.lineItems.map((item: any) => {
         const productId = String(item.$id || item.productId || "unknown");
         const currentProduct: any = productMap.get(productId);
-        const dropId = String(item.dropId || currentProduct?.dropId || "project_0");
+        const storedDropId = String(item.dropId || currentProduct?.dropId || "project_0");
+        const dropId = String(dropMap.get(storedDropId)?.$id || storedDropId);
         const quantity = Math.max(1, Math.floor(Number(item.quantity || 1)));
         const snapshotPrice = Number(item.price);
         const price = Number.isFinite(snapshotPrice) && snapshotPrice >= 0 ? snapshotPrice : storedProductPrice(currentProduct);
