@@ -14,64 +14,60 @@ function getOrderFulfilmentStatus(order: any) {
 
 export default function AdminDashboard() {
   const [showValues, setShowValues] = useState(true);
-  const [statsData, setStatsData] = useState({
-    totalProducts: 0,
-    pendingOrders: 0,
-    totalRevenue: 0,
+  const [statsData, setStatsData] = useState<Record<'totalProducts' | 'pendingOrders' | 'totalRevenue', number | null>>({
+    totalProducts: null,
+    pendingOrders: null,
+    totalRevenue: null,
   });
-  const [loading, setLoading] = useState(true);
+  const [loadingStats, setLoadingStats] = useState({ totalProducts: true, pendingOrders: true, totalRevenue: true });
 
   useEffect(() => {
-    async function fetchStats() {
-      setLoading(true);
-      
+    let disposed = false;
+    const controller = new AbortController();
+    async function loadStat(key: keyof typeof statsData, load: () => Promise<number>) {
       try {
-        const [productsRes, ordersRes] = await Promise.all([
-          fetch('/api/admin', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'list', collection: 'products' })
-          }),
-          fetch('/api/admin', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'list', collection: 'orders' })
-          })
-        ]);
-
-        if (!productsRes.ok || !ordersRes.ok) throw new Error('Failed to fetch stats');
-
-        const [productsData, ordersData] = await Promise.all([
-          productsRes.json(),
-          ordersRes.json()
-        ]);
-
-        const products = productsData.documents || [];
-        const orders = ordersData.documents || [];
-
-        const pending = orders.filter((order: any) => {
-          const status = getOrderFulfilmentStatus(order);
-          return status === 'paid' || status === 'pending';
-        }).length;
-        const revenue = orders.reduce((acc: number, curr: any) => acc + (Number(curr.total || curr.totalAmount) || 0), 0);
-
-        setStatsData({
-          totalProducts: products.length,
-          pendingOrders: pending,
-          totalRevenue: revenue,
-        });
-      } catch (err) {
+        const value = await load();
+        if (!disposed) setStatsData(current => ({ ...current, [key]: value }));
+      } catch {
+        if (!disposed) setStatsData(current => ({ ...current, [key]: null }));
       } finally {
-        setLoading(false);
+        if (!disposed) setLoadingStats(current => ({ ...current, [key]: false }));
       }
     }
-    fetchStats();
+    async function list(collection: string) {
+      const response = await fetch('/api/admin', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'list', collection }),
+        cache: 'no-store', signal: controller.signal,
+      });
+      if (!response.ok) throw new Error(`Could not load ${collection}`);
+      return response.json();
+    }
+    // Each card settles independently: an orders failure must never erase
+    // a successful catalog count. Appwrite total also includes paginated rows.
+    void loadStat('totalProducts', async () => {
+      const data = await list('products');
+      if (typeof data.total !== 'number' || !Number.isFinite(data.total)) throw new Error('Invalid product count');
+      return data.total;
+    });
+    void loadStat('pendingOrders', async () => {
+      const data = await list('orders');
+      return (data.documents || []).filter((order: any) => ['paid', 'pending'].includes(getOrderFulfilmentStatus(order))).length;
+    });
+    void loadStat('totalRevenue', async () => {
+      const response = await fetch('/api/admin/revenue?range=all', { cache: 'no-store', signal: controller.signal });
+      if (!response.ok) throw new Error('Could not load revenue');
+      const data = await response.json();
+      if (typeof data.summary?.allTimeRevenue !== 'number') throw new Error('Invalid revenue');
+      return data.summary.allTimeRevenue;
+    });
+    return () => { disposed = true; controller.abort(); };
   }, []);
 
   const stats = [
-    { name: 'Total Products', value: loading ? '...' : statsData.totalProducts.toString(), icon: Package, href: '/admin/products' },
-    { name: 'Pending Orders', value: loading ? '...' : statsData.pendingOrders.toString(), icon: ShoppingCart, href: '/admin/orders' },
-    { name: 'Total Revenue', value: loading ? '...' : formatCurrency(statsData.totalRevenue, 'NGN'), icon: TrendingUp, href: '/admin/revenue' },
+    { name: 'Total Products', loading: loadingStats.totalProducts, value: statsData.totalProducts?.toString() ?? 'Unavailable', icon: Package, href: '/admin/products' },
+    { name: 'Pending Orders', loading: loadingStats.pendingOrders, value: statsData.pendingOrders?.toString() ?? 'Unavailable', icon: ShoppingCart, href: '/admin/orders' },
+    { name: 'Total Revenue', loading: loadingStats.totalRevenue, value: statsData.totalRevenue === null ? 'Unavailable' : formatCurrency(statsData.totalRevenue, 'NGN'), icon: TrendingUp, href: '/admin/revenue' },
   ];
 
   return (
@@ -113,7 +109,7 @@ export default function AdminDashboard() {
               </div>
               <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-2">{stat.name}</p>
               <div className="flex min-h-11 items-center text-4xl font-bold tracking-tighter text-black">
-                {loading ? (
+                {stat.loading ? (
                   <LoaderCircle className="h-8 w-8 animate-spin text-zinc-400" aria-label={`Loading ${stat.name}`} />
                 ) : showValues ? stat.value : '••••••'}
               </div>
@@ -151,7 +147,7 @@ export default function AdminDashboard() {
           <div className="space-y-2">
             <p className="text-xl font-bold tracking-tight">System Status</p>
             <p className="text-sm text-zinc-500 leading-relaxed">
-              All systems are operational. Real-time synchronization with Appwrite is active and secure.
+              {Object.values(loadingStats).some(Boolean) ? 'Loading dashboard data…' : Object.values(statsData).some(value => value === null) ? 'Some dashboard data could not be loaded. Available totals are shown above.' : 'Dashboard totals loaded from your store.'}
             </p>
           </div>
         </div>
