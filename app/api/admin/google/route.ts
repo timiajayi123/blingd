@@ -15,7 +15,32 @@ export async function GET() {
   oauth.searchParams.set("project", projectId);
   oauth.searchParams.set("success", callback.toString());
   oauth.searchParams.set("failure", new URL("/admin?authError=google", SITE_URL).toString());
-  const response = NextResponse.redirect(oauth);
+  // Initiate OAuth on the server, without the browser's shared Appwrite
+  // session cookies. Visiting the Appwrite URL directly can instead try to
+  // link the chosen Google identity to a different storefront account and
+  // fail with user_already_exists. Appwrite's token flow supports server
+  // initiation; our own state cookie binds the resulting login to this browser.
+  let providerUrl: URL;
+  try {
+    const authorization = await fetch(oauth, {
+      redirect: "manual",
+      cache: "no-store",
+      signal: AbortSignal.timeout(15_000),
+    });
+    const location = authorization.headers.get("location");
+    if (![301, 302, 303, 307, 308].includes(authorization.status) || !location) {
+      throw new Error("Appwrite did not return a Google authorization redirect");
+    }
+    providerUrl = new URL(location);
+    if (providerUrl.protocol !== "https:" || providerUrl.hostname !== "accounts.google.com") {
+      throw new Error("Unexpected Google authorization destination");
+    }
+  } catch {
+    const failure = NextResponse.redirect(new URL("/admin?authError=google_start", SITE_URL));
+    failure.headers.set("Cache-Control", "no-store");
+    return failure;
+  }
+  const response = NextResponse.redirect(providerUrl);
   response.headers.set("Cache-Control", "no-store");
   response.cookies.set("admin_google_state", state, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/api/admin/google", maxAge: 600 });
   return response;

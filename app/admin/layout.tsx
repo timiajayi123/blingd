@@ -67,9 +67,17 @@ export default function AdminLayout({
           session_secret: 'Appwrite returned no session secret. Check that the server API key belongs to this project and has sessions.write access.',
           account_check: 'The Google session was created but Appwrite could not verify the account. Check the Vercel function logs.',
           google: 'Google sign-in was cancelled or rejected. Check the Appwrite Google provider and registered website domain.',
+          google_start: 'The Google sign-in service could not be reached. Please try again.',
         };
         if (authError) {
-          const message = messages[authError] || 'Google sign-in could not be completed. Please try again.';
+          let duplicateAccount = false;
+          try {
+            const providerError = JSON.parse(new URLSearchParams(window.location.search).get('error') || '{}');
+            duplicateAccount = providerError.type === 'user_already_exists';
+          } catch { /* Only known provider error codes are shown. */ }
+          const message = authError === 'google' && duplicateAccount
+            ? 'Appwrite encountered an account-linking conflict. Restart sign-in using Continue with Google; your existing owner account is preserved.'
+            : messages[authError] || 'Google sign-in could not be completed. Please try again.';
           if (authError !== 'configuration') setConfigurationMessage(message);
           toast.error(message);
         }
