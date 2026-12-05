@@ -12,7 +12,7 @@ const CATALOG_REVALIDATE_SECONDS = 15 * 60;
 
 export const getCachedStorefrontProducts = unstable_cache(
   () => getServerCatalogProducts(),
-  ["storefront-products-ordered-v2"],
+  ["storefront-products-ordered-v3"],
   {
     revalidate: CATALOG_REVALIDATE_SECONDS,
     tags: ["storefront-catalog"],

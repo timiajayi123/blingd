@@ -36,8 +36,8 @@ async function listAllDocuments<T extends AppwriteDocument>(
     const url = new URL(
       `${endpoint}/databases/${encodeURIComponent(Config.databaseId)}/collections/${encodeURIComponent(collectionId)}/documents`,
     );
-    url.searchParams.set("limit", String(limit));
-    url.searchParams.set("offset", String(offset));
+    url.searchParams.set("queries[0]", JSON.stringify({ method: "limit", values: [limit] }));
+    url.searchParams.set("queries[1]", JSON.stringify({ method: "offset", values: [offset] }));
     const response = await fetch(url, {
       headers: {
         "X-Appwrite-Project": Config.projectId,
