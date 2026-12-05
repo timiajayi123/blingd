@@ -15,10 +15,7 @@ const emptyForm = {
   slug: '',
   description: '',
   enabled: false,
-  featured: false,
-  launchAt: '',
   coverImage: '',
-  position: 0,
 };
 
 const slugify = (value: string) => value.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -75,7 +72,7 @@ async function adminRequest(payload: Record<string, unknown>) {
   return data;
 }
 
-function SortableDropProduct({ product, index }: { product: any; index: number }) {
+function SortableDropProduct({ product, index, onRemove }: { product: any; index: number; onRemove: () => void }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: product.$id });
   const rawPrice = Number(product.Price ?? product.price ?? 0);
   const price = rawPrice > 100000 ? rawPrice / 100 : rawPrice;
@@ -87,6 +84,7 @@ function SortableDropProduct({ product, index }: { product: any; index: number }
       <img src={getProductImage(product)} alt={getProductName(product)} className="h-16 w-14 shrink-0 bg-zinc-100 object-cover" onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = '/placeholder.svg'; }} />
       <div className="min-w-0 flex-1"><p className="truncate text-sm font-black text-black">{getProductName(product)}</p><p className="mt-1 text-[10px] font-medium uppercase tracking-wider text-black">{product.category || product.Category || 'Uncategorised'}</p></div>
       <div className="shrink-0 text-right"><p className="text-xs font-black text-black">NGN {price.toLocaleString()}</p><p className="mt-1 text-[9px] font-bold uppercase tracking-wider text-black">{Number(product.stock ?? product.Stock ?? 0)} in stock</p></div>
+      <button type="button" onClick={onRemove} aria-label={`Remove ${getProductName(product)} from drop`} className="shrink-0 rounded-lg p-2 text-black hover:bg-red-50"><X size={16} /></button>
     </div>
   );
 }
@@ -111,8 +109,7 @@ export default function AdminDropsPage() {
 
   const selectedProducts = useMemo(() => {
     if (!editingId) return [];
-    const assigned = products.filter((product) => productBelongsToDrop(product, selectedDrop));
-    const byId = new Map(assigned.map((product) => [product.$id, product]));
+    const byId = new Map(products.map((product) => [product.$id, product]));
     return dropProductOrder.map((id) => byId.get(id)).filter(Boolean);
   }, [products, editingId, dropProductOrder]);
 
@@ -138,8 +135,6 @@ export default function AdminDropsPage() {
       setDrops((dropResult.documents || []).map((drop: any) => ({
         ...drop,
         enabled: drop.enabled !== undefined ? Boolean(drop.enabled) : String(drop.status || '').toLowerCase() === 'active',
-        launchAt: drop.launchAt || drop.starts_at || '',
-        position: Number(drop.position ?? drop.$sequence ?? 0),
       })));
       setProducts(productResult.documents || []);
     } catch (error: any) {
@@ -153,7 +148,9 @@ export default function AdminDropsPage() {
 
   const openNew = () => {
     setEditingId(null);
-    setForm({ ...emptyForm, position: drops.length });
+    setForm({ ...emptyForm });
+    setDropProductOrder([]);
+    setSavedProductOrder([]);
     setShowForm(true);
   };
 
@@ -164,10 +161,7 @@ export default function AdminDropsPage() {
       slug: drop.slug || '',
       description: drop.description || '',
       enabled: Boolean(drop.enabled),
-      featured: Boolean(drop.featured),
-      launchAt: drop.launchAt ? new Date(drop.launchAt).toISOString().slice(0, 16) : '',
       coverImage: drop.coverImage || '',
-      position: Number(drop.position || 0),
     });
     setShowForm(true);
   };
@@ -180,18 +174,28 @@ export default function AdminDropsPage() {
   };
 
   const saveProductOrder = async () => {
-    if (!editingId || !dropProductOrder.length) return;
+    if (!editingId) return false;
     try {
       setSavingProductOrder(true);
-      await Promise.all(dropProductOrder.map((productId, index) => adminRequest({ action: 'update', collection: 'products', id: productId, data: { dropOrder: index } })));
+      const targetDropId = selectedDrop?.source_record_id || editingId;
+      const removed = products.filter((product) => productBelongsToDrop(product, selectedDrop) && !dropProductOrder.includes(product.$id));
+      for (const product of removed) {
+        await adminRequest({ action: 'update', collection: 'products', id: product.$id, data: { dropId: 'unassigned', dropOrder: 0 } });
+      }
+      for (const [index, productId] of dropProductOrder.entries()) {
+        await adminRequest({ action: 'update', collection: 'products', id: productId, data: { dropId: targetDropId, dropOrder: index } });
+      }
       setProducts((current) => current.map((product) => {
         const index = dropProductOrder.indexOf(product.$id);
-        return index === -1 ? product : { ...product, dropOrder: index };
+        if (index !== -1) return { ...product, dropId: targetDropId, dropOrder: index };
+        return removed.some((item) => item.$id === product.$id) ? { ...product, dropId: 'unassigned', dropOrder: 0 } : product;
       }));
       setSavedProductOrder(dropProductOrder);
-      toast.success('Product order saved. The shop now follows this order.');
+      toast.success('Drop products and order saved.');
+      return true;
     } catch (error: any) {
       toast.error(error.message || 'Could not save product order');
+      return false;
     } finally {
       setSavingProductOrder(false);
     }
@@ -202,11 +206,12 @@ export default function AdminDropsPage() {
     const data = {
       ...form,
       slug: form.slug || slugify(form.name),
-      launchAt: form.launchAt ? new Date(form.launchAt).toISOString() : null,
-      position: Number(form.position || 0),
     };
     try {
       setSaving(true);
+      if (editingId && JSON.stringify(dropProductOrder) !== JSON.stringify(savedProductOrder)) {
+        if (!(await saveProductOrder())) return;
+      }
       await adminRequest({
         action: editingId ? 'update' : 'create',
         collection: 'drops',
@@ -301,13 +306,8 @@ export default function AdminDropsPage() {
               <input value={form.slug} onChange={(e) => setForm({ ...form, slug: slugify(e.target.value) })} placeholder="drop-slug" className="w-full rounded-2xl border border-zinc-200 px-5 py-4 text-sm outline-none focus:border-black" />
               <textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Drop description" rows={3} className="w-full resize-none rounded-2xl border border-zinc-200 px-5 py-4 text-sm outline-none focus:border-black" />
               <input value={form.coverImage} onChange={(e) => setForm({ ...form, coverImage: e.target.value })} placeholder="Cover image URL (optional)" className="w-full rounded-2xl border border-zinc-200 px-5 py-4 text-sm outline-none focus:border-black" />
-              <div className="grid gap-4 sm:grid-cols-2">
-                <label className="space-y-2 text-[9px] font-bold uppercase tracking-widest text-black">Launch time<input type="datetime-local" value={form.launchAt} onChange={(e) => setForm({ ...form, launchAt: e.target.value })} className="w-full rounded-2xl border border-zinc-200 px-4 py-4 text-sm font-normal normal-case tracking-normal text-black outline-none" /></label>
-                <label className="space-y-2 text-[9px] font-bold uppercase tracking-widest text-black">Position<input type="number" value={form.position} onChange={(e) => setForm({ ...form, position: Number(e.target.value) })} className="w-full rounded-2xl border border-zinc-200 px-4 py-4 text-sm text-black outline-none" /></label>
-              </div>
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className="flex items-center justify-between rounded-2xl border border-zinc-200 p-4 text-sm font-semibold">Enabled<input type="checkbox" checked={form.enabled} onChange={(e) => setForm({ ...form, enabled: e.target.checked })} className="h-5 w-5" /></label>
-                <label className="flex items-center justify-between rounded-2xl border border-zinc-200 p-4 text-sm font-semibold">Featured<input type="checkbox" checked={form.featured} onChange={(e) => setForm({ ...form, featured: e.target.checked })} className="h-5 w-5" /></label>
               </div>
             </div>
 
@@ -321,11 +321,19 @@ export default function AdminDropsPage() {
                   <div className="flex items-center gap-3"><span className="text-sm font-black tabular-nums">{selectedProducts.length}</span><button type="button" onClick={saveProductOrder} disabled={savingProductOrder || JSON.stringify(dropProductOrder) === JSON.stringify(savedProductOrder)} className="inline-flex items-center gap-2 rounded-xl bg-black px-4 py-2 text-[9px] font-bold uppercase tracking-widest text-white disabled:opacity-40">{savingProductOrder ? <Loader2 size={13} className="animate-spin" /> : <Check size={13} />} Save order</button></div>
                 </div>
 
+                <label className="mt-4 block text-xs font-bold text-black">Add a product
+                  <select value="" disabled={savingProductOrder || saving} onChange={(event) => { const id = event.target.value; if (id) setDropProductOrder((current) => current.includes(id) ? current : [...current, id]); }} className="mt-2 w-full rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm text-black">
+                    <option value="">Select a product…</option>
+                    {products.filter((product) => !dropProductOrder.includes(product.$id)).map((product) => <option key={product.$id} value={product.$id}>{getProductName(product)}{product.colors ? ` · ${Array.isArray(product.colors) ? product.colors.join(', ') : product.colors}` : ''}</option>)}
+                  </select>
+                </label>
+                <button type="button" disabled={savingProductOrder || saving} onClick={() => setDropProductOrder((current) => [...current, ...products.map((product) => String(product.$id)).filter((id) => !current.includes(id))])} className="mt-3 rounded-xl bg-black px-4 py-2 text-xs font-bold text-white disabled:opacity-40">Add all products</button>
+                <p className="mt-2 text-xs text-black">Drag to arrange. Remove takes a product out of this drop without deleting it. Adding a product moves it from its previous drop when saved.</p>
                 {selectedProducts.length > 0 ? (
                   <div className="mt-4 divide-y divide-zinc-200 border-y border-zinc-200">
                     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={reorderProducts}>
                       <SortableContext items={dropProductOrder} strategy={verticalListSortingStrategy}>
-                        {selectedProducts.map((product, index) => <SortableDropProduct key={product.$id} product={product} index={index} />)}
+                        {selectedProducts.map((product, index) => <SortableDropProduct key={product.$id} product={product} index={index} onRemove={() => setDropProductOrder((current) => current.filter((id) => id !== product.$id))} />)}
                       </SortableContext>
                     </DndContext>
                   </div>

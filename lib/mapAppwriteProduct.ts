@@ -96,6 +96,7 @@ export const mapAppwriteProduct = (item: any) => {
     releaseAt: item.releaseAt || null,
     position: item.position ?? 0,
     dropId: item.dropId || "project_0",
+    dropOrder: typeof item.dropOrder === "number" ? item.dropOrder : undefined,
     $createdAt: item.$createdAt,
   };
 };
