@@ -805,6 +805,26 @@ body:has(.blank-homepage) .scanlines {
 }
 
 /* BLING'D admin readability: regular interface copy is black on light panels. */
+.blingd-admin {
+  color: #000;
+  color-scheme: light;
+}
+
+/* Storefront headings explicitly use a white foreground. Admin headings must
+   follow their panel instead; a black parent alone cannot override that rule. */
+.blingd-admin :is(h1, h2, h3, h4, h5, h6) {
+  color: inherit;
+}
+
+.blingd-admin :is(input, textarea, select, option) {
+  color: #000;
+}
+
+.blingd-admin :is(input, textarea)::placeholder {
+  color: #52525b;
+  opacity: 1;
+}
+
 .blingd-admin [class*="text-zinc-"],
 .blingd-admin [class*="text-gray-"] {
   color: #000 !important;

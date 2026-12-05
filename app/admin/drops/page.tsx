@@ -316,7 +316,7 @@ export default function AdminDropsPage() {
                 <div className="flex items-end justify-between gap-4">
                   <div>
                     <p className="text-[9px] font-bold uppercase tracking-widest text-zinc-400">Assigned inventory</p>
-                    <h3 id="drop-products-title" className="mt-1 text-xl font-black">Products in {selectedDrop?.name || form.name}</h3>
+                    <h3 id="drop-products-title" className="mt-1 text-xl font-black text-black">Products in {selectedDrop?.name || form.name}</h3>
                   </div>
                   <div className="flex items-center gap-3"><span className="text-sm font-black tabular-nums">{selectedProducts.length}</span><button type="button" onClick={saveProductOrder} disabled={savingProductOrder || JSON.stringify(dropProductOrder) === JSON.stringify(savedProductOrder)} className="inline-flex items-center gap-2 rounded-xl bg-black px-4 py-2 text-[9px] font-bold uppercase tracking-widest text-white disabled:opacity-40">{savingProductOrder ? <Loader2 size={13} className="animate-spin" /> : <Check size={13} />} Save order</button></div>
                 </div>
