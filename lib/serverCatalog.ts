@@ -109,7 +109,12 @@ export async function getServerCatalogProducts() {
     console.warn("BLING'D drops unavailable; serving catalog products", error);
   }
 
-  return visibleProducts.map(mapAppwriteProduct);
+  // Sort before SSR as well as hydration, so customers see the saved sequence
+  // immediately rather than the database's creation order.
+  return visibleProducts.map(mapAppwriteProduct).sort((a, b) =>
+    (a.dropOrder ?? Number.MAX_SAFE_INTEGER) - (b.dropOrder ?? Number.MAX_SAFE_INTEGER)
+    || a.name.localeCompare(b.name),
+  );
 }
 
 export const getServerCategories = unstable_cache(

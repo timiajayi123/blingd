@@ -7,7 +7,7 @@ import { parseOrderPayload, stringifyOrderPayload } from "@/lib/orderPayload";
 import { sendOrderStatusEmails } from "@/lib/orderStatusEmail";
 import { sendAdminPush } from "@/lib/adminPush";
 import { isAdminRequest } from "@/lib/adminAuth";
-import { revalidateTag } from "next/cache";
+import { revalidateTag, revalidatePath } from "next/cache";
 import { sendOrderConfirmationEmail } from "@/lib/orderConfirmationEmail";
 
 const { apiKey: API_KEY, databaseId: DATABASE_ID, projectId: PROJECT_ID } = getServerAppwriteConfig();
@@ -92,6 +92,8 @@ function revalidatePublicData(collection: string) {
   if (collection === "settings") revalidateTag("storefront-media");
   if (["products", "categories", "subcategories", "drops"].includes(collection)) {
     revalidateTag("storefront-catalog");
+    revalidatePath("/storefront", "page");
+    revalidatePath("/store", "page");
   }
 }
 

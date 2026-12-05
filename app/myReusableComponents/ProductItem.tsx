@@ -460,33 +460,6 @@ const ProductItem = memo(({
           : 'bg-white'
       } -rotate-45 translate-x-8 -translate-y-8 z-0`} />
 
-      {/* Animated "Snake" Border - Only for branded "Out Now" products */}
-       {isOutNow && (
-         <div className="absolute inset-0 pointer-events-none z-30 overflow-hidden rounded-xl">
-           <svg className="w-full h-full" style={{ overflow: 'visible' }}>
-             <motion.rect
-               x="1"
-               y="1"
-               width="calc(100% - 2px)"
-               height="calc(100% - 2px)"
-               rx="12"
-               fill="none"
-               stroke={isStorefrontPage ? "white" : "black"}
-               strokeWidth="2"
-               strokeLinecap="round"
-               initial={{ pathLength: 0.15, pathOffset: 0 }}
-               animate={{ 
-                 pathOffset: [0, 1],
-               }}
-               transition={{ 
-                 duration: 4, 
-                 repeat: Infinity, 
-                 ease: "linear" 
-               }}
-             />
-           </svg>
-         </div>
-       )}
 
       {isSoldOut ? (
         <span className="absolute top-2 left-2 z-20 rounded-full bg-black px-3 py-1 text-[9px] font-black uppercase tracking-[0.18em] text-white shadow-sm">
