@@ -8,6 +8,8 @@ Appwrite site `blingd-web` uses TIMZI HUB project `6abbe74100349fb57ed4` in Fran
 
 Use `appwrite --config-file appwrite.blingd.json ...` for this site. Never push a full HUB export or prune other projects. The checked-in config contains no variables or secrets.
 
+After live-host verification, automatic hosting follows `main` on Appwrite. `vercel.json` disables Vercel Git deployments so future pushes do not pay for two hosting builds; the existing Vercel deployment remains as rollback. Manual Vercel deployment is still possible if rollback is required. Keep Appwrite's source branch in sync with the checked-in config.
+
 ## Data
 
 Keep the existing `blingd_products`, `blingd_categories`, `blingd_subcategories`, and `blingd_settings` records. Shared `commerce_drops` queries and writes must be scoped to `project_id=blingd`. Settings containing lock passwords are server-readable only; public media is delivered through server loaders and `/api/site-lock` never returns the password.
