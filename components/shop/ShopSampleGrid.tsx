@@ -15,7 +15,7 @@ export default function ShopSampleGrid() {
             <div className="flex aspect-square items-center justify-center bg-transparent p-2">
               <img src="/images/visor-loader.png" alt={product.name} className="shop-product-cutout h-full w-full object-contain" />
             </div>
-            <h2 className="shop-product-name mt-6">{product.name}</h2>
+            <h2 className="shop-product-name mt-2">{product.name}</h2>
             <p className="shop-price mt-3">{product.price}</p>
           </article>
         ))}

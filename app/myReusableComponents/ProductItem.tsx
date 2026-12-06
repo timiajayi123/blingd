@@ -447,7 +447,7 @@ const ProductItem = memo(({
     >
       <Card 
         onClick={() => router.push(`/product-details/${product.$id}`)}
-        className={`relative cursor-pointer w-full h-full group ${
+        className={`relative cursor-pointer w-full h-full group ${isStorefrontPage ? "gap-4" : ""} ${
         isRevoltPage || isStorefrontPage 
           ? 'bg-transparent' 
           : 'bg-white'
@@ -948,7 +948,7 @@ const ProductItem = memo(({
 
       <CardFooter className={`flex flex-col gap-2 justify-between items-start w-full mt-auto ${isDenseMobile ? 'pt-1 px-2 pb-2' : 'pt-2 px-4 pb-4'} bg-transparent border-none`}>
         {isStorefrontPage ? (
-          <div className="flex w-full flex-col items-start space-y-1 px-1 pt-3 text-left">
+          <div className="flex w-full flex-col items-start space-y-1 px-1 pt-1 text-left">
             <h3 className="shop-product-name">
               {product.name}
             </h3>
