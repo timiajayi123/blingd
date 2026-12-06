@@ -16,7 +16,8 @@ function loadGuard(state) {
     return exports;
   }
   const policy = compile("lib/maintenancePolicy.ts", {});
-  const closure = compile("lib/siteClosure.ts", {});
+  const branding = compile("lib/timziSiteLockBranding.ts", {});
+  const closure = compile("lib/siteClosure.ts", { "./timziSiteLockBranding": branding });
   const service = compile("lib/maintenanceBilling.ts", { "next/server": { NextRequest, NextResponse }, "@/lib/maintenancePolicy": policy, "@/lib/siteClosure": closure });
   return Object.assign(service.enforceMaintenance, { centralStatus: service.centralSiteLockResponse });
 }

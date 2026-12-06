@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ShoppingBag, ShoppingCart } from "lucide-react";
 import HomeWordmark from "@/components/home/HomeWordmark";
+import { SITE_DESCRIPTION } from "@/lib/siteConfig";
 
 export const metadata: Metadata = {
   title: { absolute: "BLING’D | Official Store" },
-  description: "Shop BLING’D now.",
+  description: SITE_DESCRIPTION,
   alternates: { canonical: "/" },
   openGraph: { url: "/" },
 };

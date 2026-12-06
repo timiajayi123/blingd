@@ -1,5 +1,6 @@
 "use client";
 
+import TimziSiteLockCredit from "@/components/TimziSiteLockCredit";
 import React, { FormEvent, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Loader2 } from "lucide-react";
@@ -293,16 +294,7 @@ export default function SiteLockWrapper({ children }: { children: React.ReactNod
         {error && <p role="alert" className="mt-3 text-xs font-medium text-red-300">{error}</p>}
 
         <footer className="mt-12 flex flex-col items-center justify-center text-white/30 sm:mt-14">
-          <a
-            href="https://snapchat.com/t/Bt7uOu1M"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-baseline gap-2 text-[10px] font-bold uppercase tracking-[0.25em] transition-colors hover:text-white/70 sm:text-xs"
-            aria-label="Visit TIMZI Web on Snapchat"
-          >
-            <span>Powered by</span>
-            <span className="text-sm font-black text-white/65 sm:text-base">TIMZI</span>
-          </a>
+          <TimziSiteLockCredit href="https://snapchat.com/t/Bt7uOu1M" />
           <div className="mt-4 flex items-center justify-center gap-3 text-white/35">
             <span className="text-[8px] font-bold uppercase tracking-[0.24em] text-white/30">BLING’D</span>
             <span className="h-3 w-px bg-white/15" aria-hidden="true" />

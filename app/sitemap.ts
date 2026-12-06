@@ -22,6 +22,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   return staticPages.map(({ path, ...route }) => ({
     url: `${SITE_URL}${path}`,
+    ...(path === "/about" ? { lastModified: new Date("2026-12-06T00:00:00+01:00") } : {}),
     ...route,
   }));
 }
