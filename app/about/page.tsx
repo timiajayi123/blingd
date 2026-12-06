@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
+import { withSocialPreview } from "@/lib/socialMetadata";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { SITE_URL } from "@/lib/siteConfig";
 
 const description = "BLING’D is a Nigerian eyewear and accessories brand founded by @stargyaltee. Discover sunglasses, frames and BLING’D Lipshots at blingd.ng.";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocialPreview({
   title: "About BLING’D | Nigerian Eyewear & Accessories",
   description,
   alternates: { canonical: "/about" },
   openGraph: { title: "About BLING’D", description, url: "/about", type: "website" },
   twitter: { card: "summary_large_image", title: "About BLING’D", description },
-};
+});
 
 export default function AboutUs() {
   const structuredData = {

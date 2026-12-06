@@ -1,5 +1,9 @@
 # BLING'D Appwrite hosting
 
+## Social link previews
+
+Public routes use `withSocialPreview` to keep a complete Open Graph card even when a child page overrides its URL or title. The homepage/shop/About/category cards include the existing 1200x630 BLING'D image (`/blingd-social.png`, 154,125 bytes). Product links use their own public product image for both Open Graph and Twitter cards. Metadata is rendered in HTML for crawlers; no customer, order or payment data is added to previews. Private tracking pages retain their noindex/referrer policy. Snapchat and Instagram decide whether to show a card and may cache old metadata; server verification does not imply a post or message was sent in either app.
+
 Appwrite site `blingd-web` uses TIMZI HUB project `6abbe74100349fb57ed4` in Frankfurt and database `timzi_hub`. Its test host is https://blingd.appwrite.network. `blingd.ng` stays on Vercel until the test deployment passes verification and the DNS cutover is completed.
 
 Use `appwrite --config-file appwrite.blingd.json ...` for this site. Never push a full HUB export or prune other projects. The checked-in config contains no variables or secrets.

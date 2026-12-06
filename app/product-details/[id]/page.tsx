@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { withSocialPreview } from "@/lib/socialMetadata";
+import { SITE_URL } from "@/lib/siteConfig";
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import { mapAppwriteProduct } from "@/lib/mapAppwriteProduct";
@@ -43,7 +45,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     /^https?:\/\//i.test(item),
   );
 
-  return {
+  return withSocialPreview({
     title: product.Name,
     description,
     alternates: { canonical: canonicalPath },
@@ -54,7 +56,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: "website",
       ...(image ? { images: [{ url: image, alt: product.Name }] } : {}),
     },
-  };
+  });
 }
 
 export default async function ProductDetailsPage({ params }: Props) {
@@ -63,7 +65,7 @@ export default async function ProductDetailsPage({ params }: Props) {
   if (!rawProduct) notFound();
 
   const product = mapAppwriteProduct(rawProduct);
-  const productUrl = `https://example.com/product-details/${encodeURIComponent(id)}`;
+  const productUrl = `${SITE_URL}/product-details/${encodeURIComponent(id)}`;
   const productStructuredData = {
     "@context": "https://schema.org",
     "@type": "Product",

@@ -1,15 +1,16 @@
 import { getServerBanners } from "@/lib/serverBanners";
 import { Metadata } from "next";
+import { withSocialPreview } from "@/lib/socialMetadata";
 
 import GalleryClient from "./GalleryClient";
 import GalleryBackground from "@/components/gallery/GalleryBackground";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocialPreview({
   title: "Gallery",
   description: "Visual archive of the BLING’D universe.",
   alternates: { canonical: "/gallery" },
   openGraph: { url: "/gallery" },
-};
+});
 
 export default async function GalleryPage() {
   try {

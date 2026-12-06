@@ -5,14 +5,15 @@ import {
 import StorefrontShopClient from "@/app/storefront/StorefrontShopClient";
 import { getServerSubcategories } from "@/lib/serverCatalog";
 import { Metadata } from "next";
+import { withSocialPreview } from "@/lib/socialMetadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocialPreview({
   title: "Shop",
   description:
-    "Shop BLING’D streetwear, clothing, and accessories. Explore current drops and new pieces from Lagos, Nigeria.",
+    "Shop BLING’D sunglasses, frames and accessories. Explore current collections and new arrivals.",
   alternates: { canonical: "/store" },
   openGraph: { url: "/store" },
-};
+});
 
 export const revalidate = 900;
 

@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { withSocialPreview } from "@/lib/socialMetadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocialPreview({
   title: "Privacy Policy",
   description: "How BLING’D collects, uses, and protects customer information.",
   alternates: { canonical: "/privacy" },
   openGraph: { url: "/privacy" },
-};
+});
 
 export default function PrivacyPolicy() {
   return (

@@ -1,12 +1,13 @@
 import Link from 'next/link';
 import type { Metadata } from "next";
+import { withSocialPreview } from "@/lib/socialMetadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocialPreview({
   title: "Shipping Rules",
   description: "BLING’D delivery coverage, charges, timelines, and missed-delivery rules.",
   alternates: { canonical: "/delivery-policy" },
   openGraph: { url: "/delivery-policy" },
-};
+});
 
 export default function DeliveryPolicy() {
   return (

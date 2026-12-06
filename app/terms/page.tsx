@@ -1,12 +1,13 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { withSocialPreview } from "@/lib/socialMetadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocialPreview({
   title: "Terms of Service",
   description: "Terms that apply when browsing or ordering from the BLING’D official store.",
   alternates: { canonical: "/terms" },
   openGraph: { url: "/terms" },
-};
+});
 
 export default function TermsPage() {
   return (

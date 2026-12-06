@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
+import { withSocialPreview } from "@/lib/socialMetadata";
 import Link from "next/link";
 import { ShoppingBag, ShoppingCart } from "lucide-react";
 import HomeWordmark from "@/components/home/HomeWordmark";
 import { SITE_DESCRIPTION } from "@/lib/siteConfig";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSocialPreview({
   title: { absolute: "BLING’D | Official Store" },
   description: SITE_DESCRIPTION,
   alternates: { canonical: "/" },
   openGraph: { url: "/" },
-};
+});
 
 export default function Home() {
   return (

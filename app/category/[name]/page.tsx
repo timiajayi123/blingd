@@ -4,6 +4,7 @@ import { getCachedStorefrontProducts } from "@/lib/cachedCatalog";
 import { Product } from "@/app/types/Product";
 import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
+import { withSocialPreview } from "@/lib/socialMetadata";
 import { cache } from "react";
 import { cleanSeoDescription, toCategorySlug } from "@/lib/seo";
 import CategoryClient from "./CategoryClient";
@@ -45,15 +46,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const name = String(category.name).trim();
   const canonicalPath = `/category/${toCategorySlug(name)}`;
-  return {
+  return withSocialPreview({
     title: name,
     description: cleanSeoDescription(
       category.description,
-      `Shop ${name} clothing and streetwear from BLING’D.`,
+      `Shop ${name} eyewear and accessories from BLING’D.`,
     ),
     alternates: { canonical: canonicalPath },
     openGraph: { title: `${name} | BLING’D`, url: canonicalPath },
-  };
+  });
 }
 
 export default async function CategoryPage({ params }: Props) {
