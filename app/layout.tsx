@@ -38,7 +38,7 @@ export const metadata: Metadata = {
   },
   description: SITE_DESCRIPTION,
   keywords: [
-    "BLING’D", "Streetwear", "Luxury Fashion", "Streetwear Nigeria", "Streetwear Brand", "Urban Fashion", "Accessories"
+    "BLING’D", "Nigerian eyewear", "Sunglasses Nigeria", "Shades", "Frames", "Accessories", "BLING’D Lipshots"
   ],
   authors: [{ name: "BLING’D" }],
   creator: "BLING’D",
@@ -117,23 +117,13 @@ export const organizationStructuredData = {
   image: SITE_LOGO_URL,
   founder: {
     "@type": "Person",
-    name: "Jordan",
-    sameAs: [
-      "https://example.com",
-      "https://example.com",
-    ],
+    name: "@stargyaltee",
   },
   sameAs: [
-    "https://example.com",
-    "https://example.com",
+    "https://www.instagram.com/blingd_ng/",
+    "https://www.tiktok.com/@blingd.ng",
   ],
   telephone: SUPPORT_PHONE,
-  address: {
-    "@type": "PostalAddress",
-    addressLocality: "Lagos",
-    addressRegion: "Lagos",
-    addressCountry: "NG",
-  },
   contactPoint: {
     "@type": "ContactPoint",
     telephone: SUPPORT_PHONE,

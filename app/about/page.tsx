@@ -1,96 +1,69 @@
-'use client';
-
-import { motion } from "framer-motion";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { SITE_URL } from "@/lib/siteConfig";
+
+const description = "BLING’D is a Nigerian eyewear and accessories brand founded by @stargyaltee. Discover sunglasses, frames and BLING’D Lipshots at blingd.ng.";
+
+export const metadata: Metadata = {
+  title: "About BLING’D | Nigerian Eyewear & Accessories",
+  description,
+  alternates: { canonical: "/about" },
+  openGraph: { title: "About BLING’D", description, url: "/about", type: "website" },
+  twitter: { card: "summary_large_image", title: "About BLING’D", description },
+};
 
 export default function AboutUs() {
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "AboutPage",
+    "@id": `${SITE_URL}/about#page`,
+    url: `${SITE_URL}/about`,
+    name: "About BLING’D",
+    description,
+    about: { "@id": `${SITE_URL}/#organization` },
+  };
+
   return (
     <div className="min-h-screen bg-black text-white selection:bg-white selection:text-black">
-      {/* Hero Section */}
-      <section className="relative h-[80vh] flex items-center justify-center overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-zinc-900 via-black to-black opacity-50" />
-        
-        <div className="container mx-auto px-6 relative z-10 text-center">
-          <motion.div 
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            className="space-y-8"
-          >
-            <h1 className="text-6xl md:text-9xl font-black tracking-tighter uppercase italic leading-none">
-              BLING’D
-            </h1>
-            <div className="max-w-2xl mx-auto space-y-6">
-              <p className="text-lg md:text-xl text-zinc-400 font-medium leading-relaxed tracking-wide">
-                HIGH-END STREETWEAR PUSHING THE BOUNDARIES OF CONTEMPORARY FASHION. BOLD. UNAPOLOGETIC. DIFFERENT.
-              </p>
-              <div className="w-12 h-[1px] bg-zinc-800 mx-auto" />
-            </div>
-          </motion.div>
-        </div>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
+      <section className="mx-auto max-w-5xl px-6 pb-20 pt-24 text-center sm:pb-28 sm:pt-32">
+        <p className="text-xs uppercase tracking-[0.3em] text-white/60">Eyewear · Accessories · Beauty</p>
+        <h1 className="mt-6 text-5xl font-black uppercase tracking-tight text-white sm:text-8xl">About BLING’D</h1>
+        <p className="mx-auto mt-8 max-w-2xl text-lg leading-8 text-white/80">BLING’D is a Nigerian eyewear and accessories brand founded by @stargyaltee. From statement sunglasses and everyday frames to BLING’D Lipshots, our pieces bring personality to your look.</p>
       </section>
 
-      {/* Philosophy Section */}
-      <section className="py-32 border-y border-zinc-900">
-        <div className="container mx-auto px-6">
-          <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-20 items-center">
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              className="space-y-6"
-            >
-              <h2 className="text-3xl font-black uppercase italic tracking-tighter">THE IDENTITY</h2>
-              <p className="text-zinc-500 leading-relaxed text-lg">
-                BLING’D IS MORE THAN A BRAND. IT IS A MANIFESTATION OF THE SELF THAT DARES TO STEP OUTSIDE THE NORM. 
-              </p>
-              <p className="text-zinc-500 leading-relaxed text-lg">
-                BASED IN LAGOS, WE CRAFT PIECES THAT BRIDGE THE GAP BETWEEN ARCHITECTURAL DESIGN AND URBAN NECESSITY.
-              </p>
-            </motion.div>
-            
-            <div className="relative aspect-square bg-zinc-900/50 rounded-2xl flex items-center justify-center overflow-hidden group">
-               <div className="text-center space-y-2">
-                 <p className="text-6xl font-black italic tracking-tighter opacity-20 group-hover:opacity-100 transition-opacity duration-700">EST. 2024</p>
-                 <p className="text-[10px] font-mono tracking-[0.3em] uppercase opacity-40">NIGERIA_OFFICIAL</p>
-               </div>
-            </div>
+      <section className="border-y border-white/15 px-6 py-16 sm:py-24">
+        <div className="mx-auto grid max-w-5xl gap-12 md:grid-cols-2 md:gap-20">
+          <div>
+            <h2 className="text-2xl font-bold text-white">Eyewear with personality</h2>
+            <p className="mt-5 leading-8 text-white/75">Explore sunglasses and frames, including Noir shades and studded Matrix styles. Discover colours and silhouettes that make your everyday styling feel like you.</p>
+            <Link href="/store" className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-white underline underline-offset-4">Shop the current collection <ArrowRight size={16} /></Link>
+          </div>
+          <div>
+            <h2 className="text-2xl font-bold text-white">Accessories & BLING’D Lipshots</h2>
+            <p className="mt-5 leading-8 text-white/75">Complete your look with our accessories and lip products. BLING’D Lipshots shades include Diamonte, Cherry Pop, Latte, Dollface and Rosé. Follow our official channels for product drops and current availability.</p>
           </div>
         </div>
       </section>
 
-      {/* Vision Banner */}
-      <section className="py-40 relative overflow-hidden bg-white text-black">
-        <div className="container mx-auto px-6 text-center space-y-12">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-          >
-            <h2 className="text-[10px] font-mono font-black uppercase tracking-[0.5em] mb-8">THE_MISSION</h2>
-            <p className="text-3xl md:text-5xl font-black italic tracking-tighter uppercase leading-[1.1] max-w-4xl mx-auto">
-              "TO EMPOWER THE INDIVIDUAL THROUGH UNCOMPROMISING AESTHETICS AND SUPERIOR CRAFTSMANSHIP."
-            </p>
-          </motion.div>
+      <section className="bg-white px-6 py-16 text-black sm:py-24">
+        <div className="mx-auto max-w-3xl">
+          <h2 className="text-3xl font-bold text-black">Find your next BLING’D piece</h2>
+          <p className="mt-6 leading-8 text-black">Browse available products and place your order through our official store at blingd.ng. For styling posts, new releases and product enquiries, find us on Instagram at @blingd_ng and TikTok at @blingd.ng.</p>
+          <p className="mt-4 leading-8 text-black">For delivery questions, including Abuja or interstate dispatch, contact us to confirm the current options for your location before ordering.</p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href="/store" className="inline-flex items-center gap-2 rounded-full bg-black px-6 py-3 text-sm font-semibold text-white">Shop BLING’D <ArrowRight size={16} /></Link>
+            <Link href="/contact" className="rounded-full border border-black px-6 py-3 text-sm font-semibold text-black">Contact us</Link>
+          </div>
         </div>
       </section>
 
-      {/* Footer CTA */}
-      <section className="py-32 text-center bg-black">
-        <div className="container mx-auto px-6 space-y-12">
-          <div className="space-y-4">
-            <h2 className="text-4xl md:text-6xl font-black italic tracking-tighter uppercase">JOIN THE MOVEMENT</h2>
-            <p className="text-zinc-600 text-sm font-mono tracking-widest uppercase">ACCESS_GRANTED</p>
-          </div>
-          
-          <Link 
-            href="/store" 
-            className="inline-flex items-center gap-4 bg-white text-black px-12 py-6 rounded-full font-black uppercase italic tracking-tighter hover:scale-105 transition-all duration-300 shadow-2xl shadow-white/5 group"
-          >
-            Enter Shop
-            <ArrowRight size={20} className="group-hover:translate-x-2 transition-transform" />
-          </Link>
+      <section className="px-6 py-16 text-center">
+        <h2 className="text-2xl font-bold text-white">Follow BLING’D</h2>
+        <div className="mt-6 flex flex-wrap justify-center gap-8 text-sm text-white/80">
+          <a href="https://www.instagram.com/blingd_ng/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">Instagram · @blingd_ng</a>
+          <a href="https://www.tiktok.com/@blingd.ng" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">TikTok · @blingd.ng</a>
         </div>
       </section>
     </div>
