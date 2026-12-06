@@ -6,7 +6,7 @@ const ts = require('typescript');
 function load(file, env, fetch, mocks = {}) {
   const exports = {};
   const source = ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
-  vm.runInNewContext(source, { exports, require: name => name === 'server-only' ? {} : mocks[name] ?? require(name), process: { env }, fetch, URL, Response, AbortSignal, Date, Map });
+  vm.runInNewContext(source, { exports, require: name => name === 'server-only' ? {} : name === './blingd-media-map.json' ? { default: require('../lib/blingd-media-map.json') } : mocks[name] ?? require(name), process: { env }, fetch, URL, Response, AbortSignal, Date, Map });
   return exports;
 }
 test('payments require explicit server opt-in and return a non-cacheable 503', async () => {
@@ -55,6 +55,9 @@ test('public catalogue media uses direct delivery while private legacy files kee
   assert.equal(api.getImageUrl(publicUrl), publicUrl);
   assert.equal(api.getImageUrl('https://fra.cloud.appwrite.io/v1/storage/buckets/private/files/secret/view'), '/api/image/secret');
   assert.equal(api.getImageUrl('legacy-file'), '/api/image/legacy-file');
+  const [source, copy] = Object.entries(require('../lib/blingd-media-map.json'))[0];
+  assert.equal(api.getImageUrl(source), copy);
+  assert.equal(load('lib/getImageUrl.ts', {}).getImageUrl(source), source);
 });
 test('Appwrite tracking never forwards custom events or customer metadata to Vercel', async () => {
   let tracked = false;

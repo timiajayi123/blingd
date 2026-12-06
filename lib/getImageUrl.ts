@@ -1,3 +1,5 @@
+import copiedMedia from './blingd-media-map.json';
+
 export const getImageUrl = (fileId: string) => {
   if (!fileId) return '/placeholder.svg';
 
@@ -7,6 +9,8 @@ export const getImageUrl = (fileId: string) => {
   if (process.env.NEXT_PUBLIC_MEDIA_PROVIDER === 'appwrite') {
     try {
       const url = new URL(value);
+      const copied = (copiedMedia as Record<string, string>)[url.href];
+      if (copied) return copied;
       const endpoint = new URL(process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT || 'https://fra.cloud.appwrite.io/v1');
       // Our public catalogue bucket needs no proxy or paid image transform.
       if (url.origin === endpoint.origin && url.pathname.startsWith('/v1/storage/buckets/blingd_media/files/') && url.pathname.endsWith('/view')) return value;

@@ -385,8 +385,8 @@ const ProductImageUpload = forwardRef<ProductImageUploadHandle, {
         </div>
 
         <label className="flex items-center justify-between gap-4 rounded-2xl border border-zinc-100 bg-white px-4 py-3 text-sm"><span><strong className="block text-xs text-black">Remove image background before editing</strong><span className="text-[10px] text-zinc-400">Applies to the next selected batch, before the crop editor opens.</span></span><input type="checkbox" checked={removeBackgroundEnabled} onChange={(event) => setRemoveBackgroundEnabled(event.target.checked)} disabled={busy} className="h-5 w-5 accent-black" /></label>
-        {pendingImages.length > 0 && <p className="rounded-xl bg-zinc-50 px-4 py-3 text-[10px] leading-4 text-zinc-500">New and edited images stay local until you save the product. ImageKit receives only the final version shown here.</p>}
-        {uploading && <div className="flex items-center gap-2 rounded-xl bg-black px-4 py-3 text-[10px] font-bold uppercase tracking-widest text-white"><Loader2 size={14} className="animate-spin" /> Uploading final images to ImageKit...</div>}
+        {pendingImages.length > 0 && <p className="rounded-xl bg-zinc-50 px-4 py-3 text-[10px] leading-4 text-zinc-500">New and edited images stay local until you save the product. Only the final version shown here is uploaded.</p>}
+        {uploading && <div className="flex items-center gap-2 rounded-xl bg-black px-4 py-3 text-[10px] font-bold uppercase tracking-widest text-white"><Loader2 size={14} className="animate-spin" /> Uploading final images...</div>}
       </div>
 
       <ImageCropEditor key={editingImage?.id || "closed-image-editor"} open={Boolean(editingImage)} sourceUrl={editingImage?.previewUrl || ""} sourceFile={editingImage?.file || null} onCancel={cancelEditor} onApply={applyCrop} />

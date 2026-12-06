@@ -10,7 +10,7 @@ Keep the existing `blingd_products`, `blingd_categories`, `blingd_subcategories`
 
 `scripts/setup-blingd-appwrite.mjs` idempotently provisions private `blingd_orders`, `blingd_inventory_reservations`, `blingd_delivery`, `blingd_packaging`, `blingd_admin_push_subscriptions`, and `blingd_billing_services`. It creates no test orders or assumed delivery prices. Billing subscriptions remain managed by Overseer; no payment plans or charges are seeded.
 
-Media uploaded on this host uses `blingd_media` with explicit public-read file permission and server-only uploads. The bucket disables image transformations, and uploads return CDN file-view URLs. Existing external media URLs continue working; they are not automatically copied or deleted by deployment.
+Media uploaded on this host uses `blingd_media` with explicit public-read file permission and server-only uploads. The bucket disables image transformations, and uploads return CDN file-view URLs. All 31 existing catalogue images (8,900,767 bytes) were copied with public download byte parity. `lib/blingd-media-map.json` selects those copies on the Appwrite host. Existing product rows and ImageKit originals remain unchanged, preserving Vercel rollback. `scripts/copy-blingd-media.mjs` repeats the bounded copy safely; deployment alone does not copy arbitrary new external URLs.
 
 ## Payments
 
