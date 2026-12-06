@@ -100,6 +100,7 @@ export default function PaystackButton({
   const walletAmountRef = useRef(0);
 
   useEffect(() => {
+    if (process.env.NEXT_PUBLIC_BLINGD_PAYMENTS_ENABLED !== "true") return;
     void loadPaystackScript().catch(() => null);
     try {
       const session = (
@@ -121,6 +122,7 @@ export default function PaystackButton({
   };
 
   const payWithPaystack = async (wallet = false) => {
+    if (process.env.NEXT_PUBLIC_BLINGD_PAYMENTS_ENABLED !== "true") return;
     if (disabled || isOpenedRef.current) {
       return;
     }
@@ -295,6 +297,10 @@ export default function PaystackButton({
       toast.error(paystackErrorMessage(error));
     }
   };
+
+  if (process.env.NEXT_PUBLIC_BLINGD_PAYMENTS_ENABLED !== "true") {
+    return <button type="button" disabled className="w-full rounded-xl bg-zinc-100 px-4 py-4 text-sm font-medium text-zinc-500">Online payments coming soon</button>;
+  }
 
   return (
     <div className="space-y-3">

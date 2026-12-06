@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from "crypto";
 import { NextResponse } from "next/server";
+import { paymentsEnabled, paymentsUnavailable } from "@/lib/paymentAvailability";
 
 export const dynamic = "force-dynamic";
 
@@ -58,6 +59,7 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  if (!paymentsEnabled()) return paymentsUnavailable();
   const rawBody = await req.text();
   const signature = req.headers.get("x-paystack-signature");
   const matchedSecret = matchingWebhookSecret(rawBody, signature);

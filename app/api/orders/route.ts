@@ -22,6 +22,7 @@ import {
   PaystackMode,
 } from "@/lib/paystackMode";
 import { isAdminRequest } from "@/lib/adminAuth";
+import { paymentsEnabled, paymentsUnavailable } from "@/lib/paymentAvailability";
 import {
   createOrderTrackingToken,
   isValidOrderTrackingToken,
@@ -397,6 +398,7 @@ export async function POST(req: Request) {
       "storefront_orders";
     const paystackRef = orderData.paystackRef || body.paystackRef || "";
     const isManualOrder = paystackRef.toString().startsWith("manual_");
+    if (!isManualOrder && !paymentsEnabled()) return paymentsUnavailable();
     if (!isManualOrder && !paystackRef) {
       return NextResponse.json(
         { error: "Missing payment reference" },

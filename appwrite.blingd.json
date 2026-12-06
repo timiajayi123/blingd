@@ -1,0 +1,28 @@
+{
+  "sites": [{
+    "$id": "blingd-web",
+    "name": "blingd",
+    "enabled": true,
+    "logging": true,
+    "framework": "nextjs",
+    "adapter": "ssr",
+    "buildRuntime": "node-22",
+    "timeout": 30,
+    "installCommand": "npm ci",
+    "buildCommand": "npm run build",
+    "outputDirectory": "./.next",
+    "buildSpecification": "s-2vcpu-2gb",
+    "runtimeSpecification": "s-0.5vcpu-512mb",
+    "deploymentRetention": 7,
+    "installationId": "6b13b785dd31c696200d",
+    "providerRepositoryId": "1466334687",
+    "providerBranch": "codex/blingd-appwrite-sites",
+    "providerBranches": ["codex/blingd-appwrite-sites"],
+    "providerRootDirectory": "./",
+    "providerSilentMode": true,
+    "scopes": ["analytics.read"],
+    "path": "."
+  }],
+  "projectId": "6abbe74100349fb57ed4",
+  "endpoint": "https://fra.cloud.appwrite.io/v1"
+}

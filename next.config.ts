@@ -71,6 +71,7 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      ...(process.env.APP_ENV === "preview" ? [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }] : []),
       {
         source: "/.well-known/apple-developer-merchantid-domain-association",
         headers: [{ key: "Content-Type", value: "application/text" }],

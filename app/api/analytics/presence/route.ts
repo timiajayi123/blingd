@@ -12,6 +12,7 @@ export const dynamic = "force-dynamic";
 const NO_STORE_HEADERS = { "Cache-Control": "private, no-store" };
 
 export async function POST(request: Request) {
+  if (process.env.ANALYTICS_PROVIDER === "appwrite") return new Response(null, { status: 204 });
   const existingSession = readLivePresenceSession(request);
   const token = existingSession ? null : createLivePresenceToken();
   const sessionId = existingSession || token?.split(".")[0];

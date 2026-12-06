@@ -29,6 +29,16 @@ export async function uploadAdminMedia({
   tags?: string[];
   onProgress?: (progress: number) => void;
 }) {
+  const uploadToAppwrite = async (): Promise<ImageKitUploadResult> => {
+    const formData = new FormData();
+    formData.append("file", file);
+    const response = await fetch("/api/upload", { method: "POST", body: formData });
+    const result = await response.json();
+    if (!response.ok || !result.fileId) throw new Error(result.error || "Could not upload media");
+    onProgress?.(100);
+    return { fileId: result.fileId, name: result.fileName || file.name, url: result.url || `/api/image/${encodeURIComponent(result.fileId)}`, fileType: file.type, size: file.size };
+  };
+  if (process.env.NEXT_PUBLIC_MEDIA_PROVIDER === "appwrite") return uploadToAppwrite();
   const authResponse = await fetch("/api/imagekit/auth", {
     cache: "no-store",
   });
@@ -38,20 +48,7 @@ export async function uploadAdminMedia({
     // ImageKit is optional. Use the configured Appwrite media bucket when
     // ImageKit credentials are not present in an environment.
     if (authResponse.status === 503) {
-      const formData = new FormData();
-      formData.append("file", file);
-      const fallbackResponse = await fetch("/api/upload", { method: "POST", body: formData });
-      const fallback = await fallbackResponse.json();
-      if (!fallbackResponse.ok || !fallback.fileId) {
-        throw new Error(fallback.error || "Could not upload media");
-      }
-      return {
-        fileId: fallback.fileId,
-        name: fallback.fileName || file.name,
-        url: `/api/image/${encodeURIComponent(fallback.fileId)}`,
-        fileType: file.type,
-        size: file.size,
-      };
+      return uploadToAppwrite();
     }
     throw new Error(auth.error || "Could not authorize ImageKit upload");
   }

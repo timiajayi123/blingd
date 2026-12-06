@@ -1,0 +1,35 @@
+# BLING'D Appwrite hosting
+
+Appwrite site `blingd-web` uses TIMZI HUB project `6abbe74100349fb57ed4` in Frankfurt and database `timzi_hub`. Its test host is https://blingd.appwrite.network. `blingd.ng` stays on Vercel until the test deployment passes verification and the DNS cutover is completed.
+
+Use `appwrite --config-file appwrite.blingd.json ...` for this site. Never push a full HUB export or prune other projects. The checked-in config contains no variables or secrets.
+
+## Data
+
+Keep the existing `blingd_products`, `blingd_categories`, `blingd_subcategories`, and `blingd_settings` records. Shared `commerce_drops` queries and writes must be scoped to `project_id=blingd`. Settings containing lock passwords are server-readable only; public media is delivered through server loaders and `/api/site-lock` never returns the password.
+
+`scripts/setup-blingd-appwrite.mjs` idempotently provisions private `blingd_orders`, `blingd_inventory_reservations`, `blingd_delivery`, `blingd_packaging`, `blingd_admin_push_subscriptions`, and `blingd_billing_services`. It creates no test orders or assumed delivery prices. Billing subscriptions remain managed by Overseer; no payment plans or charges are seeded.
+
+Media uploaded on this host uses `blingd_media` with explicit public-read file permission and server-only uploads. The bucket disables image transformations, and uploads return CDN file-view URLs. Existing external media URLs continue working; they are not automatically copied or deleted by deployment.
+
+## Payments
+
+Paystack is deliberately disabled: both `BLINGD_PAYMENTS_ENABLED` and `NEXT_PUBLIC_BLINGD_PAYMENTS_ENABLED` are `false`. Server verification, webhook handling, reservation writes and public order creation reject payment requests before provider or inventory work. Trusted manual admin orders retain their existing authorization. Do not enable payments until delivery rates, server keys, callback/webhook configuration and idempotent stock recovery have been verified.
+
+## Analytics and caching
+
+Enable Appwrite Sites analytics and set `ANALYTICS_PROVIDER=appwrite`, `NEXT_PUBLIC_ANALYTICS_PROVIDER=appwrite`, and `APPWRITE_ANALYTICS_PROPERTY_ID` to the site's property. The Site's `analytics.read` execution scope provides the short-lived `x-appwrite-key` header to authenticated server routes. Do not expose an API key to the browser.
+
+Native tracking replaces Vercel Analytics and database heartbeat writes. It starts collecting on the Appwrite host; Vercel history is not imported. Appwrite visitor identifiers rotate daily, so these are daily unique counts, not deduplicated people across multiple days. Filters exclude bots but native tracking can include human admin visits. Analytics ingestion and hosting use the organization's shared paid quotas; caching is not zero-cost hosting.
+
+Summary reads share a five-minute cache; the recent visitor count has a thirty-second cache. Catalogue pages cache raw records for five minutes and invalidate after admin changes; launch times are evaluated after cache retrieval. Existing category and media caches retain their invalidation tags. Private API responses are not CDN-cacheable.
+
+## Deployment and rollback
+
+Test builds use `APP_ENV=preview` and `X-Robots-Tag: noindex, nofollow`. `NEXT_PUBLIC_SITE_URL` must match the test host so OAuth state cookies return to the same domain. The existing Appwrite `blingd.ng` platform remains registered. BLING'D's redundant `www.blingd.ng` platform slot was reused for the test host because the Start plan's ten platform slots are full; middleware already redirects www traffic to the registered apex.
+
+Before DNS cutover, verify catalogue parity, representative assets, anonymous admin/order rejection, Google authorization start, native analytics access, site lock, and the disabled Paystack routes. Completing a real Google login requires the account owner's interactive sign-in. No live purchase is required while payments are disabled.
+
+DNS is hosted at WhoGoHost. After verification, add the custom domain rules in Appwrite and use their exact DNS targets. Set the canonical URL to https://blingd.ng and remove the preview-only noindex setting for the final production build. Preserve the Vercel deployment and original DNS values for rollback; do not delete either host or assets.
+
+The old Vercel billing-reminder cron is not copied automatically. No local infrastructure billing records were seeded, so configure a replacement schedule only if that legacy reminder feature is used; central maintenance billing is separate.

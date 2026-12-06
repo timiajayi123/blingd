@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { isAdminRequest } from "@/lib/adminAuth";
 import { countOnlineVisitors } from "@/lib/livePresence";
+import { getRecentAppwriteVisitors } from "@/lib/appwriteAnalytics";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +13,7 @@ export async function GET(request: Request) {
     );
 
   try {
+    if (process.env.ANALYTICS_PROVIDER === "appwrite") return NextResponse.json(await getRecentAppwriteVisitors(request), { headers: { "Cache-Control": "private, no-store" } });
     return NextResponse.json(
       { activeUsers: await countOnlineVisitors() },
       { headers: { "Cache-Control": "private, no-store" } },

@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { releaseInventoryReservation, reserveInventory } from '@/lib/inventoryReservation';
+import { paymentsEnabled, paymentsUnavailable } from '@/lib/paymentAvailability';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(request: NextRequest) {
+  if (!paymentsEnabled()) return paymentsUnavailable();
   try {
     const { action, reference, items } = await request.json();
     if (action === 'release') {

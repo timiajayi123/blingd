@@ -12,8 +12,8 @@ function load(relativePath, mocks = {}, globals = {}) {
   }).outputText;
   const exports = {};
   vm.runInNewContext(code, {
-    exports, Buffer, URL, require: (name) => mocks[name] ?? require(name),
-    process: { env: { NODE_ENV: 'production', NEXT_PUBLIC_PAYSTACK_LIVE_PUBLIC_KEY: 'pk_live_fixture' } },
+    exports, Buffer, URL, require: (name) => mocks[name] ?? (name === '@/lib/paymentAvailability' ? load('lib/paymentAvailability.ts') : require(name)),
+    process: { env: { NODE_ENV: 'production', NEXT_PUBLIC_PAYSTACK_LIVE_PUBLIC_KEY: 'pk_live_fixture', NEXT_PUBLIC_BLINGD_PAYMENTS_ENABLED: 'true', BLINGD_PAYMENTS_ENABLED: 'true' } },
     ...globals,
   }, { filename });
   return exports;
@@ -54,7 +54,7 @@ function button(newTransaction, props = {}, errors = [], walletRequest = null) {
     crypto: { randomUUID: () => '00000000-0000-0000-0000-000000000000' },
   });
   const rendered = component.default({ email: 'test@example.com', amount: 123.456, ...props });
-  return rendered.props.children[walletRequest ? 0 : 1];
+  return rendered.props.children.find(child => child && child.type === 'button' && (walletRequest ? child.props['aria-label'] === 'Continue with Apple Pay' : child.props['aria-label'] !== 'Continue with Apple Pay'));
 }
 
 test('checkout uses live NGN amounts rounded to integer kobo', async () => {
@@ -144,9 +144,10 @@ test('Apple Pay confirmation keeps every customer-facing line black', () => {
 
 test('international destinations cannot reach payment before a shipping rate exists', () => {
   const source = fs.readFileSync(path.join(__dirname, '..', 'app/checkout/page.tsx'), 'utf8');
-  assert.match(source, /internationalShippingPending = destinationCountry !== "NG"/);
+  assert.match(source, /internationalDestination = destinationCountry !== "NG"/);
+  assert.match(source, /internationalShippingPending =\s*internationalDestination && !activeShippingQuote\?\.available/);
   assert.match(source, /!internationalShippingPending &&/);
-  assert.match(source, /shipping rate is not configured yet/);
+  assert.match(source, /shipping is unavailable for this cart/);
 });
 
 test('failed stock validation never initializes Apple Pay', async () => {
@@ -201,7 +202,7 @@ test('order endpoint rejects missing credentials before any database read', asyn
       Client: class { setEndpoint() { return this; } setProject() { return this; } setKey() { return this; } },
       Databases: class { async getDocument() { reads++; throw new Error('Unexpected read'); } },
     },
-    '@/lib/resend': {}, '@/lib/onesignal': {}, '@/lib/adminPush': {},
+    '@/lib/resend': {}, '@/lib/onesignal': {}, '@/lib/adminPush': {}, '@/lib/orderConfirmationEmail': {}, '@/lib/internationalShipping': {},
     '@/lib/orderPayload': {}, '@/lib/cartValidation': {}, '@/lib/inventoryReservation': {},
     '@/lib/paystackMode': {}, '@/lib/adminAuth': { isAdminRequest: () => false },
     '@/lib/orderTracking': tracking(),

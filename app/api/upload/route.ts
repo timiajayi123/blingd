@@ -1,9 +1,10 @@
-import { Client, Storage, ID, Query } from "node-appwrite";
+import { Storage, ID, Query, Permission, Role } from "node-appwrite";
+import { NativeAppwriteClient } from "@/lib/nativeAppwriteClient";
 import { InputFile } from "node-appwrite/file";
 import { NextResponse } from "next/server";
 import { isAdminRequest } from "@/lib/adminAuth";
 
-const client = new Client()
+const client = new NativeAppwriteClient()
   .setEndpoint(process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT || "https://fra.cloud.appwrite.io/v1")
   .setProject(process.env.APPWRITE_PROJECT_ID || process.env.NEXT_PUBLIC_APPWRITE_PROJECT || "unconfigured_source_project")
   .setKey(process.env.APPWRITE_API_KEY || "");
@@ -23,6 +24,9 @@ export async function POST(req: Request) {
     if (!file) {
       return NextResponse.json({ error: "No file uploaded" }, { status: 400 });
     }
+    if (!(file instanceof File) || !/^(image\/(jpeg|png|webp|avif|gif)|video\/(mp4|webm))$/.test(file.type) || file.size > 25 * 1024 * 1024) {
+      return NextResponse.json({ error: "Upload an image or video up to 25 MB." }, { status: 400 });
+    }
 
     // Convert File to Buffer
     const bytes = await file.arrayBuffer();
@@ -35,7 +39,8 @@ export async function POST(req: Request) {
     const uploadedFile = await storage.createFile(
       BUCKET_ID,
       ID.unique(),
-      InputFile.fromBuffer(buffer, storedName)
+      InputFile.fromBuffer(buffer, storedName),
+      [Permission.read(Role.any())]
     );
 
     return NextResponse.json({ 
@@ -43,6 +48,7 @@ export async function POST(req: Request) {
       fileId: uploadedFile.$id,
       fileName: file.name,
       storageLabel: 'BLING’D',
+      url: `${client.config.endpoint}/storage/buckets/${encodeURIComponent(BUCKET_ID)}/files/${encodeURIComponent(uploadedFile.$id)}/view?project=${encodeURIComponent(client.config.project)}`,
     });
   } catch (error: any) {
     console.error("Upload error:", error);

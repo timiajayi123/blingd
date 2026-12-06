@@ -23,6 +23,7 @@ export default function VercelAnalytics() {
   const pathname = usePathname();
 
   useEffect(() => {
+    if (process.env.NEXT_PUBLIC_ANALYTICS_PROVIDER === "appwrite") return;
     if (pathname.startsWith("/admin")) return;
     if (["localhost", "127.0.0.1"].includes(window.location.hostname)) return;
 
@@ -56,6 +57,7 @@ export default function VercelAnalytics() {
   }, [pathname]);
 
   useEffect(() => {
+    if (process.env.NEXT_PUBLIC_ANALYTICS_PROVIDER === "appwrite") return;
     if (pathname.startsWith("/admin")) return;
     if (["localhost", "127.0.0.1"].includes(window.location.hostname)) return;
 
@@ -73,6 +75,7 @@ export default function VercelAnalytics() {
     return () => window.clearTimeout(timer);
   }, [pathname]);
 
+  if (process.env.NEXT_PUBLIC_ANALYTICS_PROVIDER === "appwrite") return null;
   return (
     <Analytics
       beforeSend={(event: BeforeSendEvent) => {

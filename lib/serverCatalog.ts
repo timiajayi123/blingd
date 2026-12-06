@@ -57,10 +57,14 @@ async function listAllDocuments<T extends AppwriteDocument>(
   return documents;
 }
 
+// Cache the raw catalogue, then evaluate launch times on every request.
+const cachedCatalog = unstable_cache(listAllDocuments, ["blingd-catalog-v2"], { revalidate: 300, tags: ["storefront-catalog"] });
+const readCachedCatalog = <T extends { $id: string }>(collection: string) => cachedCatalog(collection) as Promise<T[]>;
+
 export async function getPublicCatalogProducts() {
   const [products, drops] = await Promise.all([
-    listAllDocuments<CatalogProductDocument>(Config.productsCollectionId),
-    listAllDocuments<AppwriteDocument & DropRecord>(Config.dropsCollectionId),
+    readCachedCatalog<CatalogProductDocument>(Config.productsCollectionId),
+    readCachedCatalog<DropRecord>(Config.dropsCollectionId),
   ]);
 
   return filterProductsByLiveDrops(products, drops);
@@ -77,13 +81,13 @@ export async function getPublicCatalogProducts() {
  * entire shop down.
  */
 export async function getServerCatalogProducts() {
-  const products = await listAllDocuments<CatalogProductDocument>(
+  const products = await readCachedCatalog<CatalogProductDocument>(
     Config.productsCollectionId,
   );
 
   let visibleProducts = products;
   try {
-    const drops = await listAllDocuments<AppwriteDocument & DropRecord>(
+    const drops = await readCachedCatalog<DropRecord>(
       Config.dropsCollectionId,
     );
     const projectDrops = drops.filter(

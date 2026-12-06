@@ -189,8 +189,7 @@ export default function AnalyticsDashboard() {
             Analytics
           </h1>
           <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400 max-w-xs">
-            User behavior & traffic insights. Data may take a few minutes to
-            refresh.
+            {data.source === "appwrite" ? "Appwrite traffic insights · cached for five minutes. Daily unique visitors can include the same person on different days." : "User behavior & traffic insights. Data may take a few minutes to refresh."}
           </p>
         </div>
 
@@ -216,19 +215,19 @@ export default function AnalyticsDashboard() {
           subtext="Total interactions across site"
         />
         <StatCard
-          title="Unique Visitors"
+          title={data.source === "appwrite" ? "Daily unique visitors" : "Unique Visitors"}
           value={data.stats.uniqueVisitors.toLocaleString()}
           icon={Users}
-          subtext="Individual device sessions"
+          subtext={data.source === "appwrite" ? "Human traffic · daily identities" : "Individual device sessions"}
         />
         <StatCard
-          title="Currently Online"
+          title={data.source === "appwrite" ? "Recent visitors" : "Currently Online"}
           value={activeUsers === null ? "—" : activeUsers.toLocaleString()}
           icon={Clock}
           subtext={
             activeVisitorsError
               ? `Could not refresh · ${activeVisitorsError}`
-              : "Currently online · seen in the last 2 minutes"
+              : "Seen in the last 2 minutes"
           }
         />
         <StatCard
@@ -350,8 +349,8 @@ export default function AnalyticsDashboard() {
                   <span className="text-zinc-500">{d.name || "Unknown"}</span>
                 </div>
                 <span className="text-black">
-                  {data.stats.totalViews > 0
-                    ? Math.round((d.value / data.stats.totalViews) * 100)
+                  {(data.source === "appwrite" ? data.stats.uniqueVisitors : data.stats.totalViews) > 0
+                    ? Math.round((d.value / (data.source === "appwrite" ? data.stats.uniqueVisitors : data.stats.totalViews)) * 100)
                     : 0}
                   %
                 </span>
@@ -380,14 +379,14 @@ export default function AnalyticsDashboard() {
                     {page.name}
                   </span>
                   <span className="text-zinc-400">
-                    {page.value.toLocaleString()} views
+                    {page.value.toLocaleString()} {data.source === "appwrite" ? "visitors" : "views"}
                   </span>
                 </div>
                 <div className="h-1.5 w-full bg-zinc-50 rounded-full overflow-hidden">
                   <motion.div
                     initial={{ width: 0 }}
                     animate={{
-                      width: `${(page.value / data.charts.topPages[0].value) * 100}%`,
+                      width: `${data.charts.topPages[0].value > 0 ? (page.value / data.charts.topPages[0].value) * 100 : 0}%`,
                     }}
                     className="h-full bg-black rounded-full"
                   />
@@ -422,7 +421,7 @@ export default function AnalyticsDashboard() {
                   </span>
                 </div>
                 <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest">
-                  {loc.value.toLocaleString()} page views
+                  {loc.value.toLocaleString()} {data.source === "appwrite" ? "visitors" : "page views"}
                 </span>
               </div>
             ))}

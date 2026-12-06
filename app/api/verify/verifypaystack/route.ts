@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import axios from "axios";
 import { envValueForMode, isLiveAdminTestEmail, isLocalTestEmail, PaystackMode } from "@/lib/paystackMode";
 import { isAdminRequest } from "@/lib/adminAuth";
+import { paymentsEnabled, paymentsUnavailable } from "@/lib/paymentAvailability";
 
 function getSecretForRequest(req: Request, email: string | undefined, requestedMode: PaystackMode | undefined) {
   const canUseTestKey =
@@ -23,6 +24,7 @@ function getSecretForRequest(req: Request, email: string | undefined, requestedM
 }
 
 export async function POST(req: NextRequest) {
+  if (!paymentsEnabled()) return paymentsUnavailable();
   try {
     const { reference, email, paymentMode } = await req.json();
 
