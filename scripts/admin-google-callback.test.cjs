@@ -15,6 +15,13 @@ test('OAuth stays on an explicitly allowed host and ignores hostile forwarded ho
   for (const host of ['blingd.ng', 'blingd.appwrite.network', 'www.blingd.ng']) assert.equal(origin.adminAuthOrigin(new Request(`https://${host}/api/admin/google`)), `https://${host}`);
   for (const url of ['https://attacker.example/api/admin/google', 'https://blingd.ng.attacker.example/', 'https://blingd.ng:444/', 'http://blingd.ng/', 'http://localhost:3000/']) assert.equal(origin.adminAuthOrigin(new Request(url, { headers: { 'x-forwarded-host': 'attacker.example' } })), 'https://blingd.ng');
 });
+test('Appwrite internal HTTP requests recover the approved public host and force HTTPS', () => {
+  assert.equal(origin.adminAuthOrigin(new Request('http://blingd.appwrite.network/api/admin/google')), 'https://blingd.appwrite.network');
+  for (const name of ['host', 'x-forwarded-host']) {
+    assert.equal(origin.adminAuthOrigin(new Request('http://localhost:3000/api/admin/google', { headers: { [name]: 'blingd.appwrite.network' } })), 'https://blingd.appwrite.network');
+    for (const value of ['attacker.example', 'blingd.appwrite.network.attacker.example', 'blingd.appwrite.network:444', 'blingd.appwrite.network,attacker.example', 'blingd.appwrite.network/path', 'blingd.ng@attacker.example']) assert.equal(origin.adminAuthOrigin(new Request('http://localhost:3000/api/admin/google', { headers: { [name]: value } })), 'https://blingd.ng');
+  }
+});
 function callback({ verified = true, provider = 'google', email = 'officialtimzi@gmail.com' } = {}) {
   const calls = [];
   const route = load('app/api/admin/google/callback/route.ts', {

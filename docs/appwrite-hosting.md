@@ -26,7 +26,7 @@ Summary reads share a five-minute cache; the recent visitor count has a thirty-s
 
 ## Deployment and rollback
 
-The prepared production build uses `APP_ENV=production` and `NEXT_PUBLIC_SITE_URL=https://blingd.ng`. A host-specific `X-Robots-Tag: noindex, nofollow` still protects `blingd.appwrite.network`; public live-domain pages can be indexed while private admin pages retain noindex. Google admin callbacks use the current request origin only for explicitly allowed BLING'D hosts, keeping the state cookie and session on the host where login started. Unknown hosts fall back to the trusted canonical site URL; arbitrary forwarded-host or return URLs are not used.
+The prepared production build uses `APP_ENV=production` and `NEXT_PUBLIC_SITE_URL=https://blingd.ng`. A host-specific `X-Robots-Tag: noindex, nofollow` still protects `blingd.appwrite.network`; public live-domain pages can be indexed while private admin pages retain noindex. Google admin callbacks use only explicitly allowed BLING'D hosts, keeping the state cookie and session on the host where login started. Appwrite can provide Next.js an internal HTTP URL, so host and forwarded-host metadata is accepted only when it exactly matches an allowed host; HTTPS is always used. Unknown hosts, extra ports and arbitrary return URLs fall back to the trusted canonical site URL.
 
 The real Google flow was completed with the Overseer account on the Appwrite test domain and the admin dashboard remained authenticated after reload. Current authorization is the existing approved-email list, including the store admin and Overseer. It does not yet consume central project owner/team assignments. Do not create one cross-project team granting every store administrator access to all sites.
 
