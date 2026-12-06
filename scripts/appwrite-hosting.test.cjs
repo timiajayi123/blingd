@@ -49,3 +49,16 @@ test('analytics failures are retried rather than cached as zero visitors', async
   assert.equal((await api.getRecentAppwriteVisitors(new Request('https://example.com'))).activeUsers, 2);
   assert.equal(requests, 2);
 });
+test('public catalogue media uses direct delivery while private legacy files keep the proxy', () => {
+  const api = load('lib/getImageUrl.ts', { NEXT_PUBLIC_MEDIA_PROVIDER: 'appwrite' });
+  const publicUrl = 'https://fra.cloud.appwrite.io/v1/storage/buckets/blingd_media/files/image/view?project=hub';
+  assert.equal(api.getImageUrl(publicUrl), publicUrl);
+  assert.equal(api.getImageUrl('https://fra.cloud.appwrite.io/v1/storage/buckets/private/files/secret/view'), '/api/image/secret');
+  assert.equal(api.getImageUrl('legacy-file'), '/api/image/legacy-file');
+});
+test('Appwrite tracking never forwards custom events or customer metadata to Vercel', async () => {
+  let tracked = false;
+  const api = load('lib/analytics.ts', { NEXT_PUBLIC_ANALYTICS_PROVIDER: 'appwrite' }, undefined, { '@vercel/analytics': { track() { tracked = true; } } });
+  await api.trackEvent('purchase', { customer: 'private' });
+  assert.equal(tracked, false);
+});

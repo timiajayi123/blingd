@@ -38,6 +38,7 @@ async function listAllDocuments<T extends AppwriteDocument>(
     );
     url.searchParams.set("queries[0]", JSON.stringify({ method: "limit", values: [limit] }));
     url.searchParams.set("queries[1]", JSON.stringify({ method: "offset", values: [offset] }));
+    if (collectionId === "commerce_drops") url.searchParams.set("queries[2]", JSON.stringify({ method: "equal", attribute: "project_id", values: [process.env.APPWRITE_COMMERCE_PROJECT_ID || "blingd"] }));
     const response = await fetch(url, {
       headers: {
         "X-Appwrite-Project": Config.projectId,

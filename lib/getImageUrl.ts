@@ -4,6 +4,15 @@ export const getImageUrl = (fileId: string) => {
   const value = String(fileId).replace(/[`'"]/g, '').trim();
   if (!value) return '/placeholder.svg';
 
+  if (process.env.NEXT_PUBLIC_MEDIA_PROVIDER === 'appwrite') {
+    try {
+      const url = new URL(value);
+      const endpoint = new URL(process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT || 'https://fra.cloud.appwrite.io/v1');
+      // Our public catalogue bucket needs no proxy or paid image transform.
+      if (url.origin === endpoint.origin && url.pathname.startsWith('/v1/storage/buckets/blingd_media/files/') && url.pathname.endsWith('/view')) return value;
+    } catch { /* A legacy file ID or relative path follows the proxy below. */ }
+  }
+
   // Appwrite view URLs can fail in the browser when the bucket is private. Route
   // them through our server proxy, exactly like products that store only a file ID.
   const appwriteFileMatch = value.match(/\/storage\/buckets\/[^/]+\/files\/([^/?]+)\/(?:view|preview|download)/i);
