@@ -26,10 +26,14 @@ Summary reads share a five-minute cache; the recent visitor count has a thirty-s
 
 ## Deployment and rollback
 
-Test builds use `APP_ENV=preview` and `X-Robots-Tag: noindex, nofollow`. `NEXT_PUBLIC_SITE_URL` must match the test host so OAuth state cookies return to the same domain. The existing Appwrite `blingd.ng` platform remains registered. BLING'D's redundant `www.blingd.ng` platform slot was reused for the test host because the Start plan's ten platform slots are full; middleware already redirects www traffic to the registered apex.
+The prepared production build uses `APP_ENV=production` and `NEXT_PUBLIC_SITE_URL=https://blingd.ng`. A host-specific `X-Robots-Tag: noindex, nofollow` still protects `blingd.appwrite.network`; public live-domain pages can be indexed while private admin pages retain noindex. Google admin callbacks use the current request origin only for explicitly allowed BLING'D hosts, keeping the state cookie and session on the host where login started. Unknown hosts fall back to the trusted canonical site URL; arbitrary forwarded-host or return URLs are not used.
+
+The real Google flow was completed with the Overseer account on the Appwrite test domain and the admin dashboard remained authenticated after reload. Current authorization is the existing approved-email list, including the store admin and Overseer. It does not yet consume central project owner/team assignments. Do not create one cross-project team granting every store administrator access to all sites.
+
+The existing Appwrite `blingd.ng` platform remains registered. BLING'D's redundant `www.blingd.ng` platform slot was reused for the test host because the Start plan's ten platform slots are full; middleware already redirects www traffic to the registered apex.
 
 Before DNS cutover, verify catalogue parity, representative assets, anonymous admin/order rejection, Google authorization start, native analytics access, site lock, and the disabled Paystack routes. Completing a real Google login requires the account owner's interactive sign-in. No live purchase is required while payments are disabled.
 
-DNS is hosted at WhoGoHost. After verification, add the custom domain rules in Appwrite and use their exact DNS targets. Set the canonical URL to https://blingd.ng and remove the preview-only noindex setting for the final production build. Preserve the Vercel deployment and original DNS values for rollback; do not delete either host or assets.
+DNS is hosted at Go54 / WhoGoHost. Custom domain rules are already prepared; the live DNS remains on Vercel until the user changes it. Appwrite returned apex A `151.101.195.52`, www CNAME `appwrite.network`, and CAA issuer `certainly.com` (flags 0, tag issue). Keep existing unrelated DNS and CAA issuers. Never place a CAA and CNAME on the same owner name; use the apex CAA policy when needed. Read current Appwrite domain records before changes. Preserve Vercel and the old apex A `216.150.1.1` / www CNAME `ed75dedd33e62ad2.vercel-dns-016.com` for rollback.
 
 The old Vercel billing-reminder cron is not copied automatically. No local infrastructure billing records were seeded, so configure a replacement schedule only if that legacy reminder feature is used; central maintenance billing is separate.

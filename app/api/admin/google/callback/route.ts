@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ADMIN_SESSION_COOKIE, ADMIN_SESSION_SECONDS, createAdminSessionToken, isAllowedAdminEmail, secretsMatch } from "@/lib/adminAuth";
-import { SITE_URL } from "@/lib/siteConfig";
+import { adminAuthOrigin } from "@/lib/adminAuthOrigin";
 import { getAdminGoogleConfig } from "@/lib/adminGoogleConfig";
 import { adminAppwriteRequest, adminAuthFailureDetails } from "@/lib/adminAppwriteRequest";
 
 export async function GET(request: NextRequest) {
+  const origin = adminAuthOrigin(request);
   const fail = (reason: string) => {
-    const response = NextResponse.redirect(new URL(`/admin?authError=${reason}`, SITE_URL));
+    const response = NextResponse.redirect(new URL(`/admin?authError=${reason}`, origin));
     response.cookies.set("admin_google_state", "", { path: "/api/admin/google", maxAge: 0 });
     response.headers.set("Cache-Control", "no-store");
     response.headers.set("Referrer-Policy", "no-referrer");
@@ -34,7 +35,7 @@ export async function GET(request: NextRequest) {
     if (currentSession.provider !== "google" || !user.emailVerification || !isAllowedAdminEmail(user.email)) return fail("denied");
     const token = createAdminSessionToken(user.email);
     if (!token) return fail("configuration");
-    const response = NextResponse.redirect(new URL("/admin", SITE_URL));
+    const response = NextResponse.redirect(new URL("/admin", origin));
     response.cookies.set(ADMIN_SESSION_COOKIE, token, { httpOnly: true, sameSite: "strict", secure: process.env.NODE_ENV === "production", path: "/", maxAge: ADMIN_SESSION_SECONDS });
     response.cookies.set("admin_google_state", "", { path: "/api/admin/google", maxAge: 0 });
     response.headers.set("Cache-Control", "no-store");
