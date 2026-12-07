@@ -14,6 +14,9 @@ const nextConfig: NextConfig = {
     ignoreBuildErrors: true,
   },
   experimental: {
+    // Match the existing 2 GB Appwrite builder instead of spawning many workers.
+    webpackMemoryOptimizations: true,
+    cpus: 1,
     serverActions: {},
     optimizeCss: true,
     optimizePackageImports: ['framer-motion', 'lucide-react', 'sonner'],

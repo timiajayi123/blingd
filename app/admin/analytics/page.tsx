@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   XAxis,
   YAxis,
@@ -23,6 +23,7 @@ import {
   RefreshCcw,
 } from "lucide-react";
 import { motion } from "framer-motion";
+import { startForegroundPolling } from "@/lib/foregroundPolling";
 import VisitorLocationMap from "@/components/admin/VisitorLocationMap";
 
 const COLORS = ["#000000", "#3f3f46", "#71717a", "#a1a1aa", "#d4d4d8"];
@@ -36,33 +37,35 @@ export default function AnalyticsDashboard() {
   const [activeUsers, setActiveUsers] = useState<number | null>(null);
   const [activeVisitorsError, setActiveVisitorsError] = useState("");
   const [error, setError] = useState("");
-  const lastFetchRef = useRef(0);
 
-  const fetchData = async () => {
+  const fetchData = async (signal?: AbortSignal) => {
     try {
-      lastFetchRef.current = Date.now();
+
       setLoading(true);
       setError("");
-      const res = await fetch(`/api/analytics/stats?range=${range}`);
+      const res = await fetch(`/api/analytics/stats?range=${range}`, { signal });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Could not load analytics.");
-      setData(json);
+      if (!signal?.aborted) setData(json);
     } catch (fetchError: any) {
+      if (signal?.aborted) return;
       console.error("Failed to fetch analytics", fetchError);
       setError(fetchError?.message || "Could not load analytics.");
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) setLoading(false);
     }
   };
 
-  const fetchActiveVisitors = async () => {
+  const fetchActiveVisitors = async (signal?: AbortSignal) => {
     try {
-      const res = await fetch("/api/analytics/active", { cache: "no-store" });
+      const res = await fetch("/api/analytics/active", { cache: "no-store", signal });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Could not load active visitors.");
+      if (signal?.aborted) return;
       setActiveUsers(Number(json.activeUsers) || 0);
       setActiveVisitorsError("");
     } catch (fetchError) {
+      if (signal?.aborted) return;
       console.error("Failed to fetch active visitors", fetchError);
       setActiveUsers(null);
       setActiveVisitorsError(
@@ -71,41 +74,9 @@ export default function AnalyticsDashboard() {
     }
   };
 
-  useEffect(() => {
-    fetchData();
-    const refreshWhenVisible = () => {
-      if (document.visibilityState === "visible") fetchData();
-    };
-    const interval = setInterval(
-      refreshWhenVisible,
-      DASHBOARD_REFRESH_INTERVAL,
-    );
-    const handleVisibilityChange = () => {
-      if (
-        document.visibilityState === "visible" &&
-        Date.now() - lastFetchRef.current >= DASHBOARD_REFRESH_INTERVAL
-      ) {
-        fetchData();
-      }
-    };
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-    return () => {
-      clearInterval(interval);
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
-    };
-  }, [range]);
+  useEffect(() => startForegroundPolling(fetchData, undefined, DASHBOARD_REFRESH_INTERVAL), [range]);
 
-  useEffect(() => {
-    fetchActiveVisitors();
-    const refreshWhenVisible = () => {
-      if (document.visibilityState === "visible") fetchActiveVisitors();
-    };
-    const interval = setInterval(
-      refreshWhenVisible,
-      ACTIVE_VISITOR_REFRESH_INTERVAL,
-    );
-    return () => clearInterval(interval);
-  }, []);
+  useEffect(() => startForegroundPolling(fetchActiveVisitors, undefined, ACTIVE_VISITOR_REFRESH_INTERVAL), []);
 
   if (loading && !data) {
     return (
@@ -129,7 +100,7 @@ export default function AnalyticsDashboard() {
           </h1>
           <p className="text-sm leading-6 text-zinc-500">{error}</p>
           <button
-            onClick={fetchData}
+            onClick={() => void fetchData()}
             className="rounded-xl bg-black px-5 py-3 text-[10px] font-bold uppercase tracking-widest text-white"
           >
             Try again

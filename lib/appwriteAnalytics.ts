@@ -24,8 +24,9 @@ async function metrics(request: Request, range: string, options: { interval?: st
     const url = new URL(`${endpoint}/analytics/properties/${encodeURIComponent(property)}/metrics`);
     url.searchParams.set("dateRange", options.recent ? "24h" : range);
     if (options.recent) {
-      url.searchParams.set("startAt", new Date(Date.now() - 120000).toISOString());
-      url.searchParams.set("endAt", new Date().toISOString());
+      const end = Math.floor(Date.now() / 60000) * 60000;
+      url.searchParams.set("startAt", new Date(end - 120000).toISOString());
+      url.searchParams.set("endAt", new Date(end).toISOString());
     }
     url.searchParams.append("queries[]", JSON.stringify({ method: "equal", attribute: "trafficType", values: ["human"] }));
     if (options.interval) url.searchParams.set("interval", options.interval);
@@ -35,7 +36,7 @@ async function metrics(request: Request, range: string, options: { interval?: st
     return normalizeMetrics(await response.json());
   })();
   if (cache.size >= 20) cache.delete(cache.keys().next().value!);
-  cache.set(id, { until: Date.now() + (options.recent ? 30000 : 300000), value });
+  cache.set(id, { until: Date.now() + (options.recent ? 60000 : 300000), value });
   try { return await value; } catch (error) { cache.delete(id); throw error; }
 }
 export async function getAppwriteAnalyticsDashboard(request: Request, range: string) {

@@ -59,7 +59,7 @@ async function listAllDocuments<T extends AppwriteDocument>(
 }
 
 // Cache the raw catalogue, then evaluate launch times on every request.
-const cachedCatalog = unstable_cache(listAllDocuments, ["blingd-catalog-v2"], { revalidate: 300, tags: ["storefront-catalog"] });
+const cachedCatalog = unstable_cache(listAllDocuments, ["blingd-catalog-v3"], { revalidate: 15 * 60, tags: ["storefront-catalog"] });
 const readCachedCatalog = <T extends { $id: string }>(collection: string) => cachedCatalog(collection) as Promise<T[]>;
 
 export async function getPublicCatalogProducts() {

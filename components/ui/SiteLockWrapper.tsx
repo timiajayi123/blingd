@@ -7,10 +7,10 @@ import { Loader2 } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { FaInstagram, FaTiktok } from "react-icons/fa";
 import { SITE_URL } from "@/lib/siteConfig";
+import { startForegroundPolling } from "@/lib/foregroundPolling";
 
 type LockStatus = "checking" | "locked" | "unlocked";
 
-const LOCK_REFRESH_INTERVAL = 15 * 1000;
 const SITE_LOCK_LOGO_URL = "/blingd-logo.png?v=20261201";
 const TIMZI_HUB_URL = process.env.NEXT_PUBLIC_TIMZI_HUB_URL || "https://overseer.timzi.xyz";
 
@@ -38,7 +38,6 @@ export default function SiteLockWrapper({ children }: { children: React.ReactNod
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const checkLockRef = useRef<(() => Promise<void>) | null>(null);
-  const lastLockCheckRef = useRef(0);
   const unlockCheckSentRef = useRef(false);
   const wasLockedRef = useRef(false);
   const reloadStartedRef = useRef(false);
@@ -61,14 +60,17 @@ export default function SiteLockWrapper({ children }: { children: React.ReactNod
     }
 
     let active = true;
+    let pending = false;
+    const manualController = new AbortController();
     if (!wasLockedRef.current) setStatus("checking");
-    const checkLock = async () => {
-      lastLockCheckRef.current = Date.now();
+    const checkLock = async (signal: AbortSignal) => {
+      if (pending || signal.aborted) return;
+      pending = true;
       try {
-        const response = await fetch("/api/site-lock", { cache: "no-store" });
+        const response = await fetch("/api/site-lock", { cache: "no-store", signal });
         if (!response.ok) throw new Error("Lock status unavailable");
         const settings = await response.json();
-        if (!active) return;
+        if (!active || signal.aborted) return;
         const nextLocked = Boolean(settings.isLocked);
         if (nextLocked && settings.managedBy === "overseer") {
           window.location.reload();
@@ -88,30 +90,19 @@ export default function SiteLockWrapper({ children }: { children: React.ReactNod
         setAllowPasswordUnlock(settings.allowPasswordUnlock !== false);
         setStatus(nextLocked ? "locked" : "unlocked");
       } catch (checkError) {
+        if (signal.aborted) return;
         console.error("Site lock check failed; using the last known state:", checkError);
         if (active && !wasLockedRef.current) setStatus("unlocked");
-      }
+      } finally { pending = false; }
     };
 
-    checkLockRef.current = checkLock;
-    checkLock();
-    const interval = window.setInterval(() => {
-      if (document.visibilityState === "visible") checkLock();
-    }, LOCK_REFRESH_INTERVAL);
-    const handleVisibilityChange = () => {
-      if (
-        document.visibilityState === "visible" &&
-        Date.now() - lastLockCheckRef.current >= LOCK_REFRESH_INTERVAL
-      ) {
-        checkLock();
-      }
-    };
-    document.addEventListener("visibilitychange", handleVisibilityChange);
+    checkLockRef.current = () => checkLock(manualController.signal);
+    const stopPolling = startForegroundPolling(checkLock);
     return () => {
       active = false;
       checkLockRef.current = null;
-      window.clearInterval(interval);
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      manualController.abort();
+      stopPolling();
     };
   }, [isAdminRoute]);
 

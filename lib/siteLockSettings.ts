@@ -6,5 +6,5 @@ import { serverDatabase } from '@/lib/serverAppwrite';
 export const getSiteLockSettings = unstable_cache(
   () => serverDatabase.getDocument(Config.databaseId, Config.settingsCollectionId, 'global_settings'),
   ['site-lock-settings'],
-  { revalidate: 15, tags: ['storefront-media'] },
+  { revalidate: 60, tags: ['storefront-media'] },
 );

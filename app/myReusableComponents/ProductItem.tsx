@@ -764,7 +764,7 @@ const ProductItem = memo(({
                               src={getImageUrl(img)}
                               alt={variant.name}
                               fill
-                              quality={100}
+                              quality={80}
                               priority={priority && i === 0 && imgIdx === 0}
                               sizes="(max-width: 768px) 75vw, (max-width: 1200px) 33vw, 25vw"
                               className={`object-contain w-full h-full transition-opacity duration-700 ease-in-out absolute inset-0 ${
@@ -786,7 +786,7 @@ const ProductItem = memo(({
                         src={getImageUrl(img)}
                         alt={product.name}
                         fill
-                        quality={100}
+                        quality={80}
                         priority={priority && i === 0}
                         sizes="(max-width: 768px) 75vw, (max-width: 1200px) 33vw, 25vw"
                         className={`absolute inset-0 w-full h-full object-contain transition-opacity duration-700 ease-in-out ${
@@ -869,7 +869,7 @@ const ProductItem = memo(({
                             src={getImageUrl(img)}
                             alt={variant.name}
                             fill
-                            quality={100}
+                            quality={80}
                             sizes="(max-width: 768px) 75vw, (max-width: 1200px) 33vw, 25vw"
                             className={`object-contain w-full h-full transition-opacity duration-700 ease-in-out absolute inset-0 ${
                               imgIdx === (currentImageIndex % variant.images.length) ? "opacity-100" : "opacity-0"
@@ -890,7 +890,7 @@ const ProductItem = memo(({
                       src={getImageUrl(img)}
                       alt={product.name}
                       fill
-                      quality={100}
+                      quality={80}
                       sizes="(max-width: 768px) 75vw, (max-width: 1200px) 33vw, 25vw"
                       className={`object-contain transition-opacity duration-700 ease-in-out
                         absolute inset-0 w-full h-full
