@@ -1,8 +1,11 @@
+import { isAdminRequest } from '@/lib/adminAuth';
+import { isSafeAdminMutation } from '@/lib/adminRequestSecurity';
 import { NextResponse } from "next/server";
 import { getResend } from "@/lib/resend";
 
 
 export async function POST(req: Request) {
+  if (!isSafeAdminMutation(req) || !(await isAdminRequest(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401, headers: { 'Cache-Control': 'private, no-store' } });
   try {
     const body = await req.json();
 
