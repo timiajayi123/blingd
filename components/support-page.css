@@ -1,0 +1,40 @@
+.blingd-support { min-height:100vh; background:#fff; color:#111; padding:112px 24px 80px; }
+.support-shell { max-width:1120px; margin:auto; }
+.support-back { display:inline-block; font-size:12px; color:#525252; padding:8px 0; }
+.support-heading { padding:32px 0 40px; border-bottom:1px solid #e5e5e5; }
+.support-heading .support-eyebrow { font-size:10px; font-weight:600; letter-spacing:.18em; text-transform:uppercase; margin:0 0 18px; color:#525252; }
+.support-heading h1 { font-size:clamp(32px,5vw,56px); line-height:1.08; letter-spacing:-.045em; font-weight:600; color:#000; }
+.support-heading > p:last-child { max-width:600px; margin-top:18px; font-size:15px; line-height:1.8; color:#525252; }
+.support-layout { display:grid; grid-template-columns:220px minmax(0,1fr); gap:64px; padding-top:36px; }
+.support-nav { display:flex; flex-direction:column; align-self:start; position:sticky; top:100px; }
+.support-nav a { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:13px 14px; font-size:13px; color:#525252; border-radius:4px; transition:background .15s; }
+.support-nav a:hover { background:#f5f5f5; color:#000; }
+.support-nav a[aria-current=page] { background:#111; color:#fff; }
+.support-nav a span { font-size:15px; }
+.support-nav .support-whatsapp { margin-top:24px; padding:20px 0 0; border-top:1px solid #e5e5e5; font-size:12px; color:#111; }
+.support-body { min-width:0; }
+.support-policy { color:#333; font-size:14px; line-height:1.85; }
+.support-policy > section { margin:0; padding:28px 0; border:0; border-bottom:1px solid #e5e5e5; border-radius:0; background:transparent; }
+.support-policy > section:first-child { padding-top:0; }
+.support-policy h2 { font-size:18px; font-weight:600; line-height:1.5; text-transform:none; letter-spacing:-.02em; color:#000; margin-bottom:12px; }
+.support-policy p { color:#333; }
+.support-policy p.font-black,.support-policy p.font-bold { font-weight:500; text-transform:none; }
+.support-policy > p { margin:0 0 24px; }
+.support-policy > p:last-child { margin:28px 0 0; border:0; padding:0; font-size:11px; color:#525252; letter-spacing:.04em; text-transform:none; }
+.support-policy a { color:#000; text-decoration:underline; text-underline-offset:4px; }
+.support-panel { border:1px solid #e5e5e5; border-radius:8px; padding:28px; background:#fff; }
+.support-note { margin-top:24px; padding:20px; background:#f7f7f7; border-radius:6px; color:#404040; font-size:13px; line-height:1.8; }
+.support-note h2 { color:#111; font-size:14px; font-weight:600; }
+.support-panel label { display:block; color:#111; font-size:12px; font-weight:500; letter-spacing:0; text-transform:none; }
+.support-panel input:not([type=hidden]),.support-panel textarea { border:1px solid #d4d4d4; border-radius:4px; background:#fff; color:#000; font-size:14px; font-weight:400; text-transform:none; letter-spacing:0; }
+.support-panel input:focus,.support-panel textarea:focus { outline:2px solid #111; outline-offset:2px; }
+.support-panel button { border-radius:4px; letter-spacing:.04em; font-weight:600; font-size:12px; }
+@media(max-width:767px) {
+ .blingd-support { padding:96px 20px 56px; }
+ .support-heading { padding:24px 0 28px; }
+ .support-layout { grid-template-columns:1fr; gap:28px; padding-top:20px; }
+ .support-nav { position:static; flex-direction:row; flex-wrap:wrap; gap:6px; }
+ .support-nav a { padding:10px 12px; background:#f7f7f7; font-size:11px; }
+ .support-nav a span,.support-nav .support-whatsapp { display:none; }
+ .support-panel { padding:20px; }
+}

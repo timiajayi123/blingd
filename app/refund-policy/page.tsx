@@ -1,3 +1,4 @@
+import SupportPage from "@/components/SupportPage";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -9,10 +10,8 @@ export const metadata: Metadata = {
 
 export default function RefundPolicy() {
   return (
-    <main className="min-h-screen bg-zinc-50 px-6 py-16 text-black">
-      <article className="mx-auto max-w-3xl rounded-2xl border border-zinc-200 bg-white p-6 sm:p-10">
-        <h1 className="text-3xl font-bold text-black">BLING’D Refund & Exchange Policy</h1>
-        <div className="mt-8 space-y-8 text-sm leading-7 text-black">
+    <SupportPage active="/refund-policy" title="Returns & exchanges" description="Review your item and colour before ordering. Here’s how we help if something arrives wrong.">
+        <div className="support-policy">
           <p>At Bling’d, every order is carefully prepared and inspected before dispatch. We encourage all customers to review their purchases carefully before placing an order.</p>
           <section><h2 className="text-xl font-bold text-black">All sales are final</h2><p className="mt-3">Please note that we do not offer refunds or exchanges once an order has been completed, except in the following circumstances:</p><ul className="mt-3 list-disc space-y-2 pl-5"><li><strong>Damaged products:</strong> If your order arrives damaged.</li><li><strong>Incorrect products:</strong> If you receive a product different from the one you ordered.</li></ul></section>
           <section><h2 className="text-xl font-bold text-black">Reporting an issue</h2><p className="mt-3">To be eligible for a refund or exchange, any issue must be reported within <strong>48 hours of receiving your order.</strong></p><p className="mt-3">All complaints must be communicated exclusively through our official WhatsApp number: <a href="https://wa.me/2347071295533" className="font-bold underline underline-offset-4">07071295533</a>.</p><p className="mt-3">Please include your order details and clear pictures or videos showing the issue to support your claim.</p></section>
@@ -21,7 +20,6 @@ export default function RefundPolicy() {
           <p className="border-t border-zinc-200 pt-5">Read our <Link href="/terms" className="underline underline-offset-4">Terms & Conditions</Link> and <Link href="/delivery-policy" className="underline underline-offset-4">Delivery Policy</Link>.</p>
           <p className="text-xs">Effective: 11 December 2026</p>
         </div>
-      </article>
-    </main>
+      </SupportPage>
   );
 }

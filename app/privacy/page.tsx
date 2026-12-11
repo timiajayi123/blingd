@@ -1,3 +1,4 @@
+import SupportPage from "@/components/SupportPage";
 import type { Metadata } from "next";
 import { withSocialPreview } from "@/lib/socialMetadata";
 
@@ -10,17 +11,8 @@ export const metadata: Metadata = withSocialPreview({
 
 export default function PrivacyPolicy() {
   return (
-    <main className="min-h-screen bg-zinc-50 px-4 py-14 text-zinc-900 sm:px-6 lg:py-20">
-      <article className="mx-auto max-w-4xl overflow-hidden rounded-[2rem] border border-zinc-200 bg-white shadow-sm">
-        <header className="bg-black px-6 py-12 text-white sm:px-10 sm:py-16">
-          <p className="mb-4 text-xs font-bold uppercase tracking-[0.28em] text-white/50">BLING’D Legal</p>
-          <h1 className="text-4xl font-black uppercase tracking-tight sm:text-6xl">Privacy Policy</h1>
-          <p className="mt-5 max-w-2xl text-sm leading-6 text-white/70 sm:text-base">
-            This policy explains what information we collect, why we use it, and the choices you have when shopping with BLING’D.
-          </p>
-        </header>
-
-        <div className="space-y-9 px-6 py-10 text-sm leading-7 text-zinc-600 sm:px-10 sm:py-12 sm:text-base">
+    <SupportPage active="/privacy" title="Privacy policy" description="How we look after your information when you shop with us.">
+        <div className="support-policy">
           <section>
             <h2 className="mb-3 text-xl font-black uppercase tracking-tight text-black">1. Information we collect</h2>
             <p>We collect information you provide when you create an account, place an order, join a mailing list, or contact us. This may include your name, email address, phone number, delivery address, order details, and messages sent to our team.</p>
@@ -51,11 +43,10 @@ export default function PrivacyPolicy() {
           </section>
           <section className="rounded-2xl bg-zinc-100 p-6">
             <h2 className="mb-2 text-xl font-black uppercase tracking-tight text-black">8. Contact us</h2>
-            <p>For privacy questions or requests, email <a href="mailto:support@example.com" className="font-bold text-black underline underline-offset-4">support@example.com</a>.</p>
+            <p>For privacy questions or requests, message <a href="https://wa.me/2347071295533" className="font-bold text-black underline underline-offset-4">07071295533 on WhatsApp</a>.</p>
           </section>
           <p className="border-t border-zinc-200 pt-6 text-xs font-bold uppercase tracking-widest text-zinc-400">Effective: 1 August 2026</p>
         </div>
-      </article>
-    </main>
+      </SupportPage>
   );
 }

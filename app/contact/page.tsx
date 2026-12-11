@@ -1,5 +1,7 @@
 "use client";
 
+import SupportPage from "@/components/SupportPage";
+
 import { useState } from "react";
 import { ArrowUpRight, MailX, MessageCircle } from "lucide-react";
 
@@ -20,26 +22,15 @@ export default function ContactPage() {
   ].join("\n");
 
   return (
-    <main className="min-h-screen bg-black px-5 pb-20 pt-28 text-white sm:px-8 sm:pt-36">
-      <section className="mx-auto w-full max-w-4xl">
-        <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-white/45">
-          Customer support
-        </p>
-        <h1 className="mt-4 max-w-2xl text-4xl font-black uppercase leading-tight sm:text-6xl">
-          Contact BLING’D
-        </h1>
-        <p className="mt-5 max-w-xl text-base leading-7 text-white/60 sm:text-lg">
-          For order questions, delivery updates, or product support, message us directly on WhatsApp.
-        </p>
-
-        <form action={whatsappUrl} method="get" target="_blank" className="mt-10 border-2 border-white bg-white p-5 text-black sm:p-7">
+    <SupportPage active="/contact" title="Contact us" description="Questions about your order or a little help choosing? Talk to us on WhatsApp.">
+        <form action={whatsappUrl} method="get" target="_blank" className="support-panel">
           <input type="hidden" name="text" value={whatsappMessage} />
           <div className="flex items-center gap-4 border-b border-black/15 pb-5">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center border border-black/25">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-zinc-100">
               <MessageCircle className="h-5 w-5" />
             </span>
             <div>
-              <p className="text-[9px] font-bold uppercase tracking-[0.24em] text-black/45">Fastest response</p>
+              <p className="text-[9px] font-bold uppercase tracking-[0.24em] text-black/45">WhatsApp support</p>
               <p className="mt-1 text-lg font-black tabular-nums">{whatsappNumber}</p>
             </div>
           </div>
@@ -58,12 +49,11 @@ export default function ContactPage() {
               />
             </label>
             <label className="space-y-2 text-[9px] font-black uppercase tracking-[0.18em] text-black/50">
-              Order ID
+              Order ID (optional)
               <input
                 type="text"
                 value={orderId}
                 onChange={(event) => setOrderId(event.target.value)}
-                required
                 placeholder="ORD-... or order_..."
                 className="h-12 w-full border border-black/20 bg-white px-4 text-sm font-medium normal-case tracking-normal text-black outline-none transition-colors placeholder:text-black/30 focus:border-black"
               />
@@ -88,16 +78,15 @@ export default function ContactPage() {
           </button>
         </form>
 
-        <div className="mt-6 flex items-start gap-4 border border-white/15 bg-zinc-950 p-5 sm:p-6">
-          <MailX className="mt-0.5 h-5 w-5 shrink-0 text-white/55" />
+        <div className="support-note flex items-start gap-4">
+          <MailX className="mt-0.5 h-5 w-5 shrink-0 text-zinc-600" />
           <div>
-            <h2 className="text-sm font-black uppercase">Email replies are not monitored</h2>
-            <p className="mt-2 text-sm leading-6 text-white/55">
+            <h2 className="text-sm font-semibold">Email replies are not monitored</h2>
+            <p className="mt-2 text-sm leading-6 text-zinc-600">
               BLING’D emails are used for order notifications and updates only. Please use WhatsApp above whenever you need a response from our team.
             </p>
           </div>
         </div>
-      </section>
-    </main>
+      </SupportPage>
   );
 }

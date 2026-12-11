@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, Package, MapPin, Truck, CheckCircle2, AlertCircle, ShoppingBag, ArrowRight, Loader2 } from "lucide-react";
 import { parseOrderPayload } from "@/lib/orderPayload";
+import SupportPage from "@/components/SupportPage";
 
 interface OrderItem {
   name: string;
@@ -86,69 +87,44 @@ export default function TrackOrderContent() {
   const currentStep = order ? getStatusStep(order.status) : 0;
 
   return (
-    <div className="min-h-screen bg-[#fcfcfc] pt-32 pb-20 px-4 sm:px-6 text-zinc-950">
-      <div className="max-w-4xl mx-auto">
-        {/* Header */}
-        <div className="text-center mb-12">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="inline-flex items-center justify-center w-16 h-16 bg-black rounded-2xl mb-6 shadow-xl shadow-black/10"
-          >
-            <Package className="text-white w-8 h-8" />
-          </motion.div>
-          <motion.h1 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="text-4xl font-black italic uppercase tracking-tighter text-black mb-4"
-          >
-            Track Order
-          </motion.h1>
-          <motion.p 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="text-zinc-500 text-sm font-bold uppercase tracking-[0.2em]"
-          >
-            Open your private tracking link to view status
-          </motion.p>
-        </div>
-
+    <SupportPage active="/track-order" title="Track your order" description="From our hands to yours. Follow your order using the private link in your confirmation email.">
         {/* Search Input */}
         <motion.form 
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.3 }}
           onSubmit={handleSearch}
-          className="relative max-w-xl mx-auto mb-16"
+          className="support-panel mb-8"
         >
-          <div className="relative group">
-            <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-zinc-400 group-focus-within:text-black transition-colors" size={20} />
+          <div className="relative group flex flex-col gap-3 sm:flex-row">
+            <Search className="absolute left-4 top-7 -translate-y-1/2 text-zinc-400 group-focus-within:text-black transition-colors" size={20} />
             <input 
+              id="tracking-link"
+              aria-label="Private tracking link"
               type="text"
-              placeholder="PASTE YOUR PRIVATE TRACKING LINK"
+              placeholder="Paste your private tracking link"
               value={orderId}
               onChange={(e) => setOrderId(e.target.value)}
-              className="w-full bg-white border-2 border-zinc-100 h-16 pl-16 pr-32 rounded-2xl text-sm font-bold uppercase tracking-widest text-zinc-950 placeholder:text-zinc-300 focus:border-black transition-all outline-none shadow-sm"
+              className="min-w-0 w-full bg-white border border-zinc-300 h-14 pl-12 pr-4 rounded text-sm text-black placeholder:text-zinc-500 focus:border-black outline-none"
             />
             <button 
               type="submit"
               disabled={loading || !orderId.trim()}
-              className="absolute right-3 top-1/2 -translate-y-1/2 bg-black text-white h-10 px-6 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-zinc-800 disabled:bg-zinc-200 disabled:cursor-not-allowed transition-all flex items-center gap-2"
+              className="shrink-0 bg-black text-white h-14 px-6 rounded text-xs font-semibold hover:bg-zinc-800 disabled:bg-zinc-200 disabled:text-zinc-600 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
             >
               {loading ? <Loader2 className="animate-spin w-4 h-4" /> : "Verify"}
               {!loading && <ArrowRight size={14} />}
             </button>
           </div>
-          <p className="mt-4 text-center text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500 leading-relaxed">
+          <p className="mt-4 text-xs text-zinc-600 leading-6">
             Use the private link in your confirmation email. Keep it safe—anyone with the link can view your order. For older orders or an expired link, contact support.
           </p>
           {error && (
             <motion.div 
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="absolute top-full left-0 right-0 mt-4 flex items-center justify-center gap-2 text-red-500 text-[10px] font-black uppercase tracking-widest"
+              role="alert"
+              className="mt-4 flex items-start gap-2 rounded bg-red-50 p-3 text-sm text-red-700"
             >
               <AlertCircle size={14} />
               {error}
@@ -166,10 +142,10 @@ export default function TrackOrderContent() {
               className="space-y-8"
             >
               {/* Order Status Timeline */}
-              <div className="bg-white border border-zinc-100 rounded-[2.5rem] p-8 md:p-12 shadow-sm">
+              <div className="bg-white border border-zinc-100 rounded-lg p-5 sm:p-7 ">
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-12">
                   <div>
-                    <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-[0.3em] mb-2">Order_Reference</p>
+                    <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-[0.3em] mb-2">Order reference</p>
                     <h2 className="text-xl font-black font-mono">#{order.$id}</h2>
                   </div>
                   <div className="bg-green-50 text-green-600 px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-widest flex items-center gap-2">
@@ -179,7 +155,7 @@ export default function TrackOrderContent() {
                 </div>
 
                 {/* Progress Steps */}
-                <div className="relative flex justify-between items-center max-w-2xl mx-auto mb-12">
+                <div className="relative flex justify-between items-center mx-auto mb-6 overflow-x-auto pb-5 isolate">
                   <div className="absolute left-0 top-1/2 -translate-y-1/2 w-full h-1 bg-zinc-50 -z-10" />
                   <div 
                     className="absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-black transition-all duration-1000 -z-10" 
@@ -193,14 +169,14 @@ export default function TrackOrderContent() {
                     { label: "Out for delivery", icon: Truck, step: 4 },
                     { label: "Delivered", icon: ShoppingBag, step: 5 },
                   ].map((s) => (
-                    <div key={s.label} className="flex flex-col items-center gap-4 bg-[#fcfcfc] px-4">
-                      <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-500 border-2 ${
-                        currentStep >= s.step ? "bg-black border-black text-white shadow-xl shadow-black/20" : "bg-white border-zinc-100 text-zinc-300"
+                    <div key={s.label} className="flex min-w-[76px] flex-col items-center gap-3 bg-white px-1">
+                      <div className={`w-10 h-10 rounded-full flex items-center justify-center transition-all duration-500 border-2 ${
+                        currentStep >= s.step ? "bg-black border-black text-white " : "bg-white border-zinc-100 text-zinc-500"
                       }`}>
                         <s.icon size={20} strokeWidth={2.5} />
                       </div>
                       <span className={`text-[10px] font-black uppercase tracking-widest ${
-                        currentStep >= s.step ? "text-black" : "text-zinc-300"
+                        currentStep >= s.step ? "text-black" : "text-zinc-500"
                       }`}>
                         {s.label}
                       </span>
@@ -211,9 +187,9 @@ export default function TrackOrderContent() {
 
               <div className="grid md:grid-cols-3 gap-8">
                 {/* Items */}
-                <div className="md:col-span-2 bg-white border border-zinc-100 rounded-[2.5rem] overflow-hidden shadow-sm">
+                <div className="md:col-span-2 bg-white border border-zinc-100 rounded-lg overflow-hidden ">
                   <div className="p-8 border-b border-zinc-50 flex items-center justify-between">
-                    <h3 className="text-xs font-black uppercase tracking-[0.2em]">Order_Items</h3>
+                    <h3 className="text-xs font-black uppercase tracking-[0.2em]">Items</h3>
                     <span className="text-[10px] font-bold text-zinc-400">{parseItems(order.items).length} Units</span>
                   </div>
                   <div className="divide-y divide-zinc-50">
@@ -227,7 +203,7 @@ export default function TrackOrderContent() {
                             {imageSrc ? (
                               <img src={imageSrc} alt={item.name} className="w-full h-full object-cover" />
                             ) : (
-                              <div className="w-full h-full flex items-center justify-center text-zinc-300">
+                              <div className="w-full h-full flex items-center justify-center text-zinc-500">
                                 <Package size={22} />
                               </div>
                             )}
@@ -245,21 +221,21 @@ export default function TrackOrderContent() {
                             </div>
                           </div>
                           <div className="text-right">
-                            <p className="text-sm font-black italic">₦{item.price.toLocaleString()}</p>
+                            <p className="text-sm font-semibold">₦{item.price.toLocaleString()}</p>
                           </div>
                         </div>
                       );
                     })}
                   </div>
                   <div className="p-8 bg-zinc-50/50 flex items-center justify-between">
-                    <span className="text-xs font-black uppercase tracking-[0.2em]">Total_Value</span>
-                    <span className="text-2xl font-black italic">₦{order.total.toLocaleString()}</span>
+                    <span className="text-xs font-black uppercase tracking-[0.2em]">Total</span>
+                    <span className="text-2xl font-semibold">₦{order.total.toLocaleString()}</span>
                   </div>
                 </div>
 
                 {/* Delivery Info */}
-                <div className="bg-white border border-zinc-100 rounded-[2.5rem] p-8 shadow-sm h-fit">
-                  <h3 className="text-xs font-black uppercase tracking-[0.2em] mb-8">Shipping_Info</h3>
+                <div className="bg-white border border-zinc-100 rounded-lg p-8  h-fit">
+                  <h3 className="text-xs font-black uppercase tracking-[0.2em] mb-8">Delivery details</h3>
                   <div className="space-y-8">
                     <div className="flex gap-4">
                       <div className="w-10 h-10 bg-zinc-50 rounded-xl flex items-center justify-center flex-shrink-0">
@@ -288,14 +264,13 @@ export default function TrackOrderContent() {
               key="empty-state"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="text-center py-20 opacity-20"
+              className="support-note text-center py-10"
             >
-              <ShoppingBag className="w-20 h-20 mx-auto mb-6" strokeWidth={1} />
-              <p className="text-xs font-black uppercase tracking-[0.5em]">Awaiting_Input</p>
+              <ShoppingBag className="w-8 h-8 mx-auto mb-4 text-zinc-500" strokeWidth={1} />
+              <p className="text-sm text-zinc-600">Your order updates will appear here.</p>
             </motion.div>
           )}
         </AnimatePresence>
-      </div>
-    </div>
+    </SupportPage>
   );
 }
