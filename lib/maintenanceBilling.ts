@@ -6,7 +6,7 @@ export const BILLING_PROJECT_SLUG = "blingd";
 const hub = (process.env.TIMZI_HUB_URL || process.env.NEXT_PUBLIC_TIMZI_HUB_URL || "https://overseer.timzi.xyz").replace(/\/$/, "");
 
 export async function readMaintenanceStatus(): Promise<MaintenanceStatus> {
-  const response = await fetch(`${hub}/api/project-billing/${BILLING_PROJECT_SLUG}`, { next: { revalidate: 10 }, signal: AbortSignal.timeout(5000) });
+  const response = await fetch(`${hub}/api/project-billing/${BILLING_PROJECT_SLUG}`, { next: { revalidate: 30 }, signal: AbortSignal.timeout(5000) });
   if (!response.ok) throw new Error("Maintenance billing is unavailable");
   const data = await response.json() as MaintenanceStatus;
   if (!Array.isArray(data.allowedAdminFeatures) || typeof data.planCode !== "string" || typeof data.locked !== "boolean") throw new Error("Invalid billing response");
