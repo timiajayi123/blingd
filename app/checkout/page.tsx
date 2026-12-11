@@ -728,8 +728,8 @@ const CheckoutPage: React.FC = () => {
             <p className="font-semibold mb-2">Important Delivery Policy</p>
             <ul className="list-disc space-y-2 pl-5 font-bold uppercase text-gray-900">
               <li>
-                Please confirm your size before ordering. Items ordered in the
-                wrong size are not eligible for a free swap; a replacement
+                Please confirm your item and colour before ordering. Choosing the
+                wrong item or colour does not qualify for a free swap; a replacement
                 requires a new order and payment.
               </li>
               <li>
