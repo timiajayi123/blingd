@@ -28,9 +28,10 @@ export default function Home() {
           href="/store"
           aria-label="Open shop"
           title="Shop"
-          className="grid h-16 w-16 translate-y-16 place-items-center bg-transparent text-white transition hover:scale-105 hover:opacity-55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-4 focus-visible:ring-offset-black"
+          className="flex translate-y-16 items-center justify-center gap-3 border border-white/50 px-6 py-4 text-sm font-semibold text-white transition hover:bg-white hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-4 focus-visible:ring-offset-black"
         >
           <ShoppingBag size={38} strokeWidth={1.5} aria-hidden="true" className="home-shop-icon" />
+          <span>Shop the collection</span>
         </Link>
       </div>
     </section>

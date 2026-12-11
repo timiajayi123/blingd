@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 
 export default function Footer() {
   const pathname = usePathname();
-  if (pathname === "/store") return null;
+  if (pathname.startsWith("/admin")) return null;
 
   return (
     <footer className="relative isolate overflow-hidden bg-black text-white" style={{ fontFamily: '"Michroma", sans-serif', fontWeight: 400 }}>
@@ -44,6 +44,8 @@ export default function Footer() {
             <Link href="/contact" className="transition-colors hover:text-white">Contact us</Link>
             <Link href="/track-order" className="transition-colors hover:text-white">Track your order</Link>
             <Link href="/delivery-policy" className="col-span-2 justify-self-center transition-colors hover:text-white">Shipping Rules</Link>
+            <Link href="/terms" className="transition-colors hover:text-white">Terms & Conditions</Link>
+            <Link href="/refund-policy" className="transition-colors hover:text-white">Refund & Exchange Policy</Link>
           </nav>
         </div>
 

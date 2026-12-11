@@ -1,60 +1,27 @@
-'use client';
+import type { Metadata } from "next";
+import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "Refund & Exchange Policy",
+  description: "BLING’D refund and exchange policy. Report damaged or incorrect products within 48 hours of receipt through our official WhatsApp number, 07071295533.",
+  alternates: { canonical: "/refund-policy" },
+};
 
 export default function RefundPolicy() {
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center px-6 py-16">
-      <div className="max-w-3xl w-full bg-white shadow-lg rounded-2xl p-8 md:p-12">
-        <h1 className="text-4xl font-bold text-gray-900 mb-4 text-center">
-          Refund Policy
-        </h1>
-        <p className="text-gray-600 text-center mb-8">
-          Hassle-free refunds to keep your shopping experience smooth.
-        </p>
-
-        <div className="space-y-6 text-gray-700 leading-relaxed">
-          <p>
-            At <span className="font-semibold">BLING’D</span>, we want you
-            to be completely satisfied with your purchase.
-          </p>
-
-          <div className="bg-gray-100 p-5 rounded-xl">
-            <h2 className="text-xl font-semibold mb-3 text-gray-800">
-              Refund Guidelines
-            </h2>
-            <ul className="list-disc list-inside space-y-2">
-              <li>
-                Refunds are accepted within{" "}
-                <span className="font-semibold">7 days</span> (1 week) from the
-                date of delivery.
-              </li>
-              <li>
-                Items must be unused, in their original condition, and in the
-                original packaging.
-              </li>
-              <li>
-                To request a refund, please contact our support team via the{" "}
-                <a
-                  href="/contact"
-                  className="text-indigo-600 hover:underline font-medium"
-                >
-                  Contact Page
-                </a>
-                .
-              </li>
-              <li>
-                Refunds will be processed to your original method of payment
-                once your return is approved.
-              </li>
-            </ul>
-          </div>
-
-          <p>
-            <span className="font-semibold">Note:</span> Delivery fees are
-            non-refundable. Customers are responsible for the cost of return
-            shipping unless the item received was defective or incorrect.
-          </p>
+    <main className="min-h-screen bg-zinc-50 px-6 py-16 text-black">
+      <article className="mx-auto max-w-3xl rounded-2xl border border-zinc-200 bg-white p-6 sm:p-10">
+        <h1 className="text-3xl font-bold text-black">BLING’D Refund & Exchange Policy</h1>
+        <div className="mt-8 space-y-8 text-sm leading-7 text-black">
+          <p>At Bling’d, every order is carefully prepared and inspected before dispatch. We encourage all customers to review their purchases carefully before placing an order.</p>
+          <section><h2 className="text-xl font-bold text-black">All sales are final</h2><p className="mt-3">Please note that we do not offer refunds or exchanges once an order has been completed, except in the following circumstances:</p><ul className="mt-3 list-disc space-y-2 pl-5"><li><strong>Damaged products:</strong> If your order arrives damaged.</li><li><strong>Incorrect products:</strong> If you receive a product different from the one you ordered.</li></ul></section>
+          <section><h2 className="text-xl font-bold text-black">Reporting an issue</h2><p className="mt-3">To be eligible for a refund or exchange, any issue must be reported within <strong>48 hours of receiving your order.</strong></p><p className="mt-3">All complaints must be communicated exclusively through our official WhatsApp number: <a href="https://wa.me/2347071295533" className="font-bold underline underline-offset-4">07071295533</a>.</p><p className="mt-3">Please include your order details and clear pictures or videos showing the issue to support your claim.</p></section>
+          <section><h2 className="text-xl font-bold text-black">Important terms & conditions</h2><ul className="mt-3 list-disc space-y-3 pl-5"><li>Complaints reported after the 48-hour notification window will not be considered eligible for a refund or exchange.</li><li>Failure to report a damaged or incorrect product within the stipulated timeframe will result in the order being considered accepted.</li><li>Refunds or exchanges will only be considered after the reported issue has been reviewed and verified by our team.</li><li>Change of mind, incorrect choice of colour, size or personal preference does not qualify for a refund or exchange.</li></ul></section>
+          <p>We appreciate your understanding and cooperation.</p>
+          <p className="border-t border-zinc-200 pt-5">Read our <Link href="/terms" className="underline underline-offset-4">Terms & Conditions</Link> and <Link href="/delivery-policy" className="underline underline-offset-4">Delivery Policy</Link>.</p>
+          <p className="text-xs">Effective: 11 December 2026</p>
         </div>
-      </div>
-    </div>
+      </article>
+    </main>
   );
 }

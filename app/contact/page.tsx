@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { ArrowUpRight, MailX, MessageCircle } from "lucide-react";
 
-const whatsappNumber = "0903 070 6919";
-const whatsappUrl = process.env.NEXT_PUBLIC_WHATSAPP_URL || "#";
+const whatsappNumber = "07071295533";
+const whatsappUrl = "https://wa.me/2347071295533";
 
 export default function ContactPage() {
   const [name, setName] = useState("");

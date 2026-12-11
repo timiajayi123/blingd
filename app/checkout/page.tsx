@@ -1427,6 +1427,9 @@ const CheckoutPage: React.FC = () => {
               </div>
 
               <div className="mt-8">
+                <p className="mb-4 text-xs leading-5 text-black">
+                  Before paying, please review our <a href="/terms" target="_blank" rel="noopener noreferrer" className="font-semibold underline">Terms & Conditions</a>, <a href="/delivery-policy" target="_blank" rel="noopener noreferrer" className="font-semibold underline">Delivery Policy</a> and <a href="/refund-policy" target="_blank" rel="noopener noreferrer" className="font-semibold underline">Refund & Exchange Policy</a>. Report damaged or incorrect products within 48 hours of receipt through WhatsApp on 07071295533.
+                </p>
                 {!internationalShippingPending &&
                 userName &&
                 email &&
