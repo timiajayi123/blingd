@@ -1,21 +1,17 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { useCartStore } from "@/app/Store/CartStore";
-import { LogoSVG } from "@/components/ui/LogoSVG";
 import { ShoppingCart, PackageSearch } from "lucide-react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { getPublicMediaUrl } from "@/lib/publicMedia";
-import { toCategorySlug } from "@/lib/seo";
 
 const Header = () => {
   const pathname = usePathname();
   const { cart } = useCartStore();
   const [scrolled, setScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [categories, setCategories] = useState<any[]>([]);
 
   const isStorefrontPage =
     pathname === "/store" ||
@@ -23,22 +19,8 @@ const Header = () => {
   const isGalleryPage = pathname === "/gallery";
   const isHomePage = pathname === "/";
   const isCartPage = pathname === "/cart";
-  const isCheckoutPage = pathname === "/checkout";
   const isProductDetailsPage = pathname?.startsWith("/product-details");
   const isAdminPage = pathname?.startsWith("/admin");
-
-  useEffect(() => {
-    const fetchCategories = async () => {
-      try {
-        const response = await fetch("/api/catalog/categories");
-        if (!response.ok) throw new Error("Categories unavailable");
-        setCategories(await response.json());
-      } catch (error) {
-        console.error("Failed to load navigation categories:", error);
-      }
-    };
-    fetchCategories();
-  }, []);
 
   const isLightPage =
     ["/contact", "/track-order", "/delivery-policy", "/refund-policy", "/terms", "/privacy"].includes(pathname ?? "") ||
@@ -67,26 +49,7 @@ const Header = () => {
     (scrolled && !isStorefrontPage && !isLightPage) || !isLightPage
       ? "text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]"
       : "text-black";
-  const headerIconColor =
-    (scrolled && !isStorefrontPage && !isLightPage) || !isLightPage
-      ? "white"
-      : "black";
-
-  // Framer Motion variants for the hamburger to X animation
-  const topBarVariants = {
-    closed: { rotate: 0, y: 0 },
-    opened: { rotate: 45, y: 8 },
-  };
-  const middleBarVariants = {
-    closed: { opacity: 1, x: 0 },
-    opened: { opacity: 0, x: 20 },
-  };
-  const bottomBarVariants = {
-    closed: { rotate: 0, y: 0 },
-    opened: { rotate: -45, y: -8 },
-  };
-
-  if (isHomePage || isStorefrontPage || isGalleryPage || isProductDetailsPage || isAdminPage) return null;
+if (isHomePage || isStorefrontPage || isGalleryPage || isProductDetailsPage || isAdminPage) return null;
 
   return (
     <header
@@ -115,10 +78,7 @@ const Header = () => {
                   style={{
                     width: scrolled ? "40px" : "64px",
                     height: "auto",
-                    filter:
-                      headerIconColor === "white"
-                        ? "brightness(0) invert(1)"
-                        : "none",
+                    filter: "invert(1) grayscale(1) contrast(2)",
                   }}
                 />
               </div>
@@ -189,119 +149,7 @@ const Header = () => {
             </span>
           )}
         </Link>
-
-        {/* Animated Hamburger Button */}
-        {!isStorefrontPage && !isHomePage && !isCartPage && !isCheckoutPage && (
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className={`p-2 relative z-[60] flex flex-col items-center justify-center gap-1.5 w-10 h-10 transition-colors ${headerTextColor}`}
-            aria-label="Toggle Menu"
-          >
-            <motion.span
-              variants={topBarVariants}
-              animate={mobileMenuOpen ? "opened" : "closed"}
-              className="w-8 h-0.5 bg-current block"
-            />
-            <motion.span
-              variants={middleBarVariants}
-              animate={mobileMenuOpen ? "opened" : "closed"}
-              className="w-8 h-0.5 bg-current block"
-            />
-            <motion.span
-              variants={bottomBarVariants}
-              animate={mobileMenuOpen ? "opened" : "closed"}
-              className="w-8 h-0.5 bg-current block"
-            />
-          </button>
-        )}
       </div>
-
-      {/* Mobile Menu Overlay */}
-      <AnimatePresence>
-        {mobileMenuOpen && !isCartPage && !isCheckoutPage && (
-          <motion.div
-            initial={{ opacity: 0, y: "-100%" }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: "-100%" }}
-            transition={{
-              type: "spring",
-              damping: 30,
-              stiffness: 300,
-              mass: 0.8,
-            }}
-            className="fixed inset-0 bg-black z-50 flex flex-col items-center justify-center p-8 md:hidden overflow-y-auto"
-          >
-            {/* Background Decor */}
-            <div className="absolute inset-0 pointer-events-none opacity-5 overflow-hidden">
-              <span className="absolute -bottom-20 -left-20 text-[60vw] font-black italic uppercase leading-none text-white select-none">
-                AE
-              </span>
-            </div>
-
-            {/* Close Button for when header button is not available */}
-            <button
-              onClick={() => setMobileMenuOpen(false)}
-              className="absolute top-10 right-4 p-4 z-[60] flex flex-col items-center justify-center gap-1.5 w-10 h-10 text-white"
-            >
-              <div className="w-8 h-0.5 bg-white rotate-45 translate-y-[4px]" />
-              <div className="w-8 h-0.5 bg-white -rotate-45 -translate-y-[4px]" />
-            </button>
-
-            {/* Categories List */}
-            <div className="flex flex-col items-center gap-4 w-full relative z-10 py-20">
-              <p className="text-[10px] font-black text-primary tracking-[0.5em] uppercase mb-8 opacity-40">
-                SELECT_CATEGORY
-              </p>
-
-              {categories.map((cat, i) => (
-                <motion.div
-                  key={cat.$id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.05 + 0.2 }}
-                  className="w-full text-center"
-                >
-                  <Link
-                    href={`/category/${toCategorySlug(cat.name)}`}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="group relative inline-block w-full py-2"
-                  >
-                    <span className="text-2xl md:text-3xl font-black italic uppercase tracking-widest text-white group-hover:text-primary transition-all duration-300 inline-block transform group-hover:scale-110">
-                      {cat.name}
-                    </span>
-                    <motion.span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-[1px] bg-primary group-hover:w-20 transition-all duration-300" />
-                  </Link>
-                </motion.div>
-              ))}
-
-              {/* Static Links if needed */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: categories.length * 0.05 + 0.3 }}
-                className="flex flex-col items-center gap-6 mt-12 pt-8 border-t border-white/10 w-full"
-              >
-                <Link
-                  href="/store"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="text-xs font-black tracking-[0.3em] text-white/40 hover:text-white transition-colors uppercase"
-                >
-                  View All Assets
-                </Link>
-              </motion.div>
-            </div>
-
-            <div className="mt-auto w-full relative z-10 pb-4">
-              <div className="flex flex-col gap-6 items-center">
-                <LogoSVG size={48} color="rgba(255,255,255,0.2)" />
-                <p className="text-[8px] text-zinc-500 uppercase tracking-[0.5em]">
-                  SYSTEM_VERSION_4.0.2
-                </p>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </header>
   );
 };
