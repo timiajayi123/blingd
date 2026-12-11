@@ -6,7 +6,6 @@ import { useCartStore } from "@/app/Store/CartStore";
 import { ShoppingCart, PackageSearch } from "lucide-react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { getPublicMediaUrl } from "@/lib/publicMedia";
 
 const Header = () => {
   const pathname = usePathname();
@@ -73,12 +72,12 @@ if (isHomePage || isStorefrontPage || isGalleryPage || isProductDetailsPage || i
             <Link href="/" className="flex items-center gap-2 group relative">
               <div className="flex items-center justify-center group-hover:translate-x-1 group-hover:translate-y-1 transition-all duration-300">
                 <img
-                  src={getPublicMediaUrl("/blingd-logo.png")}
+                  src="/blingd-logo.png?v=black-on-white"
                   alt="BLING’D"
                   style={{
                     width: scrolled ? "40px" : "64px",
                     height: "auto",
-                    filter: "invert(1) grayscale(1) contrast(2)",
+                    filter: "grayscale(1) invert(1) contrast(3)",
                   }}
                 />
               </div>
