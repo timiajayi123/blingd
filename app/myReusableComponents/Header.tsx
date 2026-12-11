@@ -41,6 +41,7 @@ const Header = () => {
   }, []);
 
   const isLightPage =
+    ["/contact", "/track-order", "/delivery-policy", "/refund-policy", "/terms", "/privacy"].includes(pathname ?? "") ||
     pathname === "/store" ||
     pathname === "/new-arrivals" ||
     pathname === "/wishlist" ||
