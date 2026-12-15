@@ -32,7 +32,6 @@ const nextConfig: NextConfig = {
     webpackMemoryOptimizations: true,
     cpus: 1,
     serverActions: {},
-    optimizeCss: true,
     optimizePackageImports: ['framer-motion', 'lucide-react', 'sonner'],
   },
   images: {
