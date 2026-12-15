@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Save, ArrowLeft, Loader2, X, PlusCircle } from 'lucide-react';
 import Link from 'next/link';
@@ -8,7 +8,7 @@ import { toast } from 'sonner';
 import ProductImageUpload, { ProductImageUploadHandle } from '@/components/admin/ProductImageUpload';
 import { uploadAdminMedia } from '@/lib/imagekitUpload';
 
-export default function NewProduct() {
+function NewProductForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const duplicateProductId = searchParams.get('duplicate');
@@ -504,5 +504,13 @@ export default function NewProduct() {
         </button>
       </div>
     </div>
+  );
+}
+
+export default function NewProduct() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-zinc-50" role="status" aria-label="Loading product form" />}>
+      <NewProductForm />
+    </Suspense>
   );
 }
