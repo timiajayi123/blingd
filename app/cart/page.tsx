@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useCartStore } from '@/app/Store/CartStore';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -11,7 +11,6 @@ import { getImageUrl } from '@/lib/getImageUrl';
 
 const Cart = () => {
   const { cart, updateQuantity, removeFromCart, clearCart, totalPrice, currency, setCart } = useCartStore();
-  const hasLoggedRef = useRef(false);
   const [cartIssues, setCartIssues] = useState<any[]>([]);
   const [currentProducts, setCurrentProducts] = useState<any[]>([]);
   const [isRefreshingCart, setIsRefreshingCart] = useState(false);
@@ -112,31 +111,6 @@ const Cart = () => {
     () => new Map(currentProducts.map((product) => [product.productId, product])),
     [currentProducts],
   );
-
-  useEffect(() => {
-    if (hasLoggedRef.current) return;
-    if (cart.length === 0) return;
-
-    const logCart = async () => {
-      try {
-        const userId = 'guest';
-        await fetch('/api/activity', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            type: 'cart_snapshot',
-            userId,
-            cart: JSON.stringify(cart),
-          }),
-        });
-      } catch {
-        // ignore logging errors
-      }
-    };
-
-    logCart();
-    hasLoggedRef.current = true;
-  }, [cart]);
 
   const handleUpdateQuantity = (cartItemId: string, newQuantity: number) => {
     if (newQuantity < 1) return;

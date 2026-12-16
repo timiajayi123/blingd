@@ -24,3 +24,9 @@ export function passwordsMatch(input: string, expected: string) {
   const expectedBuffer = Buffer.from(expected);
   return inputBuffer.length === expectedBuffer.length && timingSafeEqual(inputBuffer, expectedBuffer);
 }
+
+// A missing or legacy default passcode must never authorize a bypass.
+export function configuredSiteLockPassword(value: unknown): string | null {
+  if (typeof value !== 'string' || !value.trim() || value === 'shealteredherego') return null;
+  return value;
+}

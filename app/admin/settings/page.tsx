@@ -119,7 +119,7 @@ function urlBase64ToUint8Array(value: string) {
 export default function AdminSettings() {
   const [isLocked, setIsLocked] = useState(false);
   const [unlockAt, setUnlockAt] = useState("");
-  const [lockPassword, setLockPassword] = useState("shealteredherego");
+  const [lockPassword, setLockPassword] = useState("");
   const [siteLockHeading, setSiteLockHeading] = useState("BLING'D IS COMING SOON");
   const [siteLockDescription, setSiteLockDescription] = useState("The next BLING'D drop unlocks when the countdown reaches zero.");
   const [loading, setLoading] = useState(true);
@@ -164,7 +164,7 @@ export default function AdminSettings() {
               ? new Date(settings.unlockAt).toISOString().slice(0, 16)
               : ""
           );
-          setLockPassword(settings.lockPassword || "shealteredherego");
+          setLockPassword(settings.lockPassword || "");
           setSiteLockHeading(settings.siteLockHeading || "BLING'D IS COMING SOON");
           setSiteLockDescription(settings.siteLockDescription || "The next BLING'D drop unlocks when the countdown reaches zero.");
           setMedia({

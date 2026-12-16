@@ -544,7 +544,7 @@ export async function getSiteSettings() {
         return {
           isLocked: false,
           unlockAt: null,
-          lockPassword: "shealteredherego",
+          lockPassword: "",
         };
       }
       throw new Error(`Server responded with ${response.status}`);
@@ -590,7 +590,7 @@ export async function getSiteSettings() {
       return {
         isLocked: false,
         unlockAt: null,
-        lockPassword: "shealteredherego",
+        lockPassword: "",
       };
     }
   }
@@ -639,7 +639,7 @@ export async function updateSiteSettings(data: {
             {
               isLocked: data.isLocked ?? false,
               unlockAt: data.unlockAt ?? null,
-              lockPassword: data.lockPassword ?? "shealteredherego",
+              lockPassword: data.lockPassword ?? "",
             },
           ),
         );

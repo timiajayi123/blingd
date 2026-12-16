@@ -2,7 +2,7 @@ import { centralSiteLockResponse } from "@/lib/maintenanceBilling";
 import { NextRequest, NextResponse } from 'next/server';
 import { Config } from '@/lib/appwriteConfig';
 import { serverDatabase } from '@/lib/serverAppwrite';
-import { createSiteLockToken, passwordsMatch, SITE_LOCK_COOKIE, SITE_LOCK_SESSION_SECONDS } from '@/lib/siteLockAuth';
+import { configuredSiteLockPassword, createSiteLockToken, passwordsMatch, SITE_LOCK_COOKIE, SITE_LOCK_SESSION_SECONDS } from '@/lib/siteLockAuth';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,7 +18,8 @@ export async function POST(request: NextRequest) {
       Config.settingsCollectionId,
       'global_settings'
     );
-    const expectedPassword = String(settings.lockPassword || 'shealteredherego');
+    const expectedPassword = configuredSiteLockPassword(settings.lockPassword);
+    if (!expectedPassword) return NextResponse.json({ error: 'Site unlock is not configured. Contact the site owner.' }, { status: 403 });
 
     if (!passwordsMatch(String(password), expectedPassword)) {
       return NextResponse.json({ error: 'Invalid passcode' }, { status: 401 });

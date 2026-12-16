@@ -1,7 +1,7 @@
 import { centralSiteLockResponse } from "@/lib/maintenanceBilling";
 import { NextRequest, NextResponse } from 'next/server';
 import { getSiteLockSettings } from '@/lib/siteLockSettings';
-import { isValidSiteLockToken, SITE_LOCK_COOKIE } from '@/lib/siteLockAuth';
+import { configuredSiteLockPassword, isValidSiteLockToken, SITE_LOCK_COOKIE } from '@/lib/siteLockAuth';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -37,8 +37,8 @@ export async function GET(request: NextRequest) {
 
     if (!configuredLocked || timerExpired) return unlocked(false, settings);
 
-    const password = String(settings.lockPassword || 'shealteredherego');
-    const authorized = isValidSiteLockToken(request.cookies.get(SITE_LOCK_COOKIE)?.value, password);
+    const password = configuredSiteLockPassword(settings.lockPassword);
+    const authorized = Boolean(password && isValidSiteLockToken(request.cookies.get(SITE_LOCK_COOKIE)?.value, password));
     if (authorized) return unlocked(true, settings);
 
     return NextResponse.json(
@@ -46,7 +46,7 @@ export async function GET(request: NextRequest) {
         isLocked: true,
         unlockAt,
         authorized: false,
-        allowPasswordUnlock: true,
+        allowPasswordUnlock: Boolean(password),
         siteLockHeading: settings.siteLockHeading || "BLING'D IS COMING SOON",
         siteLockDescription: settings.siteLockDescription || "The next BLING'D drop unlocks when the countdown reaches zero.",
       },
