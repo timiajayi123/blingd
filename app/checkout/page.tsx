@@ -721,28 +721,23 @@ const CheckoutPage: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <h1 className="text-3xl font-bold text-gray-900 mb-8">Checkout</h1>
 
-        {/* Delivery Policy Banner */}
+        {/* Keep these highlights aligned with the published delivery policy. */}
         <div className="mb-8 bg-white border border-gray-200 rounded-xl p-4 flex items-start gap-3 text-gray-900">
           <AlertCircle className="w-5 h-5 mt-0.5 flex-shrink-0" />
           <div className="text-sm">
-            <p className="font-semibold mb-2">Important Delivery Policy</p>
-            <ul className="list-disc space-y-2 pl-5 font-bold uppercase text-gray-900">
+            <p className="font-semibold mb-2">Before you order</p>
+            <ul className="list-disc space-y-2 pl-5 text-gray-700">
               <li>
-                Please confirm your item and colour before ordering. Choosing the
-                wrong item or colour does not qualify for a free swap; a replacement
-                requires a new order and payment.
+                Orders begin processing after payment confirmation. For delivery within Nigeria, estimated arrival is 1–3 days in Lagos or 3–5 working days in other states. These are estimates and may change due to traffic, weather or logistics.
               </li>
               <li>
-                Please be available and reachable on your delivery date. If you
-                miss the delivery, you will need to pay another delivery fee
-                before we can send it again.
+                Please be reachable on your delivery date. A missed delivery attempt requires another delivery fee before redelivery.
               </li>
               <li>
-                Ensure your delivery address and phone number are correct.
-                Additional costs caused by incorrect or incomplete details will
-                be paid by the customer.
+                Check your item and colour, address and phone number before paying. Incorrect item or colour selection does not qualify for a free swap; incorrect delivery details may cause extra costs.
               </li>
             </ul>
+            <a href="/delivery-policy" className="mt-3 inline-block font-semibold underline underline-offset-4">Read the full delivery policy</a>
           </div>
         </div>
 
@@ -984,6 +979,9 @@ const CheckoutPage: React.FC = () => {
                       </p>
                       <p className="text-2xl font-bold text-gray-900">
                         {formatCurrency(deliveryFee, currency)}
+                      </p>
+                      <p className="mt-2 text-xs text-gray-600">
+                        Estimated arrival after payment: {selectedState.state === "Lagos" ? "1–3 days" : "3–5 working days"}. Dates are estimates.
                       </p>
                     </div>
                   )}
@@ -1386,17 +1384,17 @@ const CheckoutPage: React.FC = () => {
                   </span>
                 </div>
                 <div className="flex justify-between text-gray-600">
-                  <span>Delivery Fee</span>
+                  <span>Delivery</span>
                   <span
-                    className={`font-medium ${internationalShippingPending ? "text-amber-600" : deliveryFee === 0 ? "text-green-600" : "text-gray-900"}`}
+                    className={`font-medium ${internationalShippingPending ? "text-amber-600" : "text-gray-900"}`}
                   >
-                    {internationalShippingPending
+                    {!deliverySelectionReady
+                      ? "Select delivery location"
+                      : internationalShippingPending
                       ? shippingQuoteLoading
                         ? "CALCULATING"
                         : "UNAVAILABLE"
-                      : deliveryFee === 0
-                        ? "FREE"
-                        : formatCurrency(deliveryFee, currency)}
+                      : formatCurrency(deliveryFee, currency)}
                   </span>
                 </div>
                 {packagingOptions.length > 0 && (
