@@ -17,12 +17,16 @@ async function metrics(request: Request, range: string, options: { interval?: st
   if (!property || !key) throw new Error("Appwrite analytics is not configured");
   const endpoint = (process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT || "https://fra.cloud.appwrite.io/v1").replace(/\/$/, "");
   const project = process.env.APPWRITE_PROJECT_ID || process.env.NEXT_PUBLIC_APPWRITE_PROJECT || "6abbe74100349fb57ed4";
-  const id = [property, range, options.interval || "", options.dimension || "", options.recent || ""].join(":");
+  const id = [property, range === "ytd" ? new Date().getUTCFullYear() : range, options.interval || "", options.dimension || "", options.recent || ""].join(":");
   const found = cache.get(id);
   if (found && found.until > Date.now()) return found.value;
   const value = (async () => {
     const url = new URL(`${endpoint}/analytics/properties/${encodeURIComponent(property)}/metrics`);
-    url.searchParams.set("dateRange", options.recent ? "24h" : range);
+    url.searchParams.set("dateRange", options.recent ? "24h" : range === "ytd" ? "365d" : range);
+    if (range === "ytd" && !options.recent) {
+      url.searchParams.set("startAt", new Date(Date.UTC(new Date().getUTCFullYear(), 0, 1)).toISOString());
+      url.searchParams.set("endAt", new Date().toISOString());
+    }
     if (options.recent) {
       const end = Math.floor(Date.now() / 60000) * 60000;
       url.searchParams.set("startAt", new Date(end - 120000).toISOString());
@@ -41,7 +45,7 @@ async function metrics(request: Request, range: string, options: { interval?: st
 }
 export async function getAppwriteAnalyticsDashboard(request: Request, range: string) {
   const [totals, trend, pages, devices, referrers, countries] = await Promise.all([
-    metrics(request, range), metrics(request, range, { interval: range === "24h" ? "1h" : "1d" }),
+    metrics(request, range), metrics(request, range, { interval: range === "24h" ? "1h" : range === "ytd" ? "1w" : "1d" }),
     ...["page", "device", "referrerSource", "country"].map(dimension => metrics(request, range, { dimension })),
   ]);
   const total = totals.metrics[0] || {};

@@ -1,404 +1,170 @@
-"use client";
+'use client';
 
-import React, { useEffect, useState } from "react";
-import {
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
-  AreaChart,
-  Area,
-} from "recharts";
-import {
-  Users,
-  Eye,
-  MousePointer2,
-  Clock,
-  ArrowUpRight,
-  ArrowDownRight,
-  RefreshCcw,
-} from "lucide-react";
-import { motion } from "framer-motion";
-import { startForegroundPolling } from "@/lib/foregroundPolling";
-import VisitorLocationMap from "@/components/admin/VisitorLocationMap";
+import { useEffect, useState } from 'react';
+import { Activity, ArrowUpRight, Eye, Globe2, MousePointer2, RefreshCcw, Users } from 'lucide-react';
+import AnimatedMetric from '@/components/admin/AnimatedMetric';
+import AnalyticsPeriod, { type Period } from '@/components/admin/AnalyticsPeriod';
+import VisitorGlobe from '@/components/admin/VisitorGlobe';
+import { startForegroundPolling } from '@/lib/foregroundPolling';
+import styles from './analytics.module.css';
 
-const COLORS = ["#000000", "#3f3f46", "#71717a", "#a1a1aa", "#d4d4d8"];
-const DASHBOARD_REFRESH_INTERVAL = 5 * 60 * 1000;
-const ACTIVE_VISITOR_REFRESH_INTERVAL = 60 * 1000;
+type Row = { name: string; value: number; pageviews?: number };
+type Dashboard = {
+  window?: { since: string; until: string };
+  history?: { notice?: string; breakdownNotice?: string };
+  stats: { totalViews: number; uniqueVisitors: number | null; totalEvents: number };
+  charts: {
+    viewsChartData: { timestamp?: string; name: string; views: number }[];
+    topPages: Row[]; productPages?: Row[]; pageFlow?: Row[]; deviceData: Row[]; referrerData: Row[]; locationData: Row[];
+  };
+};
+type Revenue = {
+  summary: { totalRevenue: number; orderCount: number; averageOrderValue: number; unitCount: number };
+  series: { label: string; revenue: number; orders: number }[];
+  dropBreakdown: { name: string; products: { id: string; name: string; units: number; revenue: number }[] }[];
+};
+const labels = { overview: 'Overview', sales: 'Sales', visitors: 'Visitors', products: 'Products', homepage: 'Homepage' } as const;
+type Tab = keyof typeof labels;
+const fmt = (value: number) => value.toLocaleString('en-NG');
+
+function Breakdown({ title, rows, empty }: { title: string; rows: Row[]; empty: string }) {
+  const top = Math.max(1, ...rows.map(row => Number(row.value) || 0));
+  return <section className={styles.panel}><h2>{title}</h2>
+    {rows.length ? <div className={styles.rows}>{rows.slice(0, 8).map((row, index) =>
+      <div className={styles.row} key={row.name + index}>
+        <div><span title={row.name}>{row.name || 'Unknown'}</span><strong>{fmt(Number(row.value) || 0)}</strong></div>
+        <div className={styles.track}><div style={{ width: `${Math.max(2, (Number(row.value) || 0) / top * 100)}%` }} /></div>
+      </div>)}</div> : <p className={styles.empty}>{empty}</p>}
+  </section>;
+}
 
 export default function AnalyticsDashboard() {
+  const [period, setPeriod] = useState<Period>('30d');
+  const [tab, setTab] = useState<Tab>('overview');
+  const [data, setData] = useState<Dashboard | null>(null);
+  const [active, setActive] = useState<number | null>(null);
+  const [revenue, setRevenue] = useState<Revenue | null>(null);
+  const [revenueError, setRevenueError] = useState('');
+  const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
-  const [range, setRange] = useState("24h");
-  const [data, setData] = useState<any>(null);
-  const [activeUsers, setActiveUsers] = useState<number | null>(null);
-  const [activeVisitorsError, setActiveVisitorsError] = useState("");
-  const [error, setError] = useState("");
+  const [revision, setRevision] = useState(0);
 
-  const fetchData = async (signal?: AbortSignal) => {
-    try {
-
+  useEffect(() => {
+    const run = async (signal: AbortSignal) => {
       setLoading(true);
-      setError("");
-      const res = await fetch(`/api/analytics/stats?range=${range}`, { signal });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || "Could not load analytics.");
-      if (!signal?.aborted) setData(json);
-    } catch (fetchError: any) {
-      if (signal?.aborted) return;
-      console.error("Failed to fetch analytics", fetchError);
-      setError(fetchError?.message || "Could not load analytics.");
-    } finally {
-      if (!signal?.aborted) setLoading(false);
-    }
-  };
-
-  const fetchActiveVisitors = async (signal?: AbortSignal) => {
+      try {
+        const response = await fetch(`/api/analytics/stats?range=${period}`, { signal });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Analytics could not load.');
+        if (!signal.aborted) { setData(result as Dashboard); setError(''); }
+      } catch (cause) {
+        if (!signal.aborted) setError(cause instanceof Error ? cause.message : 'Analytics could not load.');
+      } finally {
+        if (!signal.aborted) setLoading(false);
+      }
+    };
+    return startForegroundPolling(run, undefined, 5 * 60 * 1000);
+  }, [period, revision]);
+  useEffect(() => startForegroundPolling(async signal => {
     try {
-      const res = await fetch("/api/analytics/active", { cache: "no-store", signal });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || "Could not load active visitors.");
-      if (signal?.aborted) return;
-      setActiveUsers(Number(json.activeUsers) || 0);
-      setActiveVisitorsError("");
-    } catch (fetchError) {
-      if (signal?.aborted) return;
-      console.error("Failed to fetch active visitors", fetchError);
-      setActiveUsers(null);
-      setActiveVisitorsError(
-        fetchError instanceof Error ? fetchError.message : "Could not refresh",
-      );
-    }
-  };
+      const response = await fetch('/api/analytics/active', { signal });
+      const result = await response.json();
+      if (!response.ok) throw new Error('Active visitors unavailable');
+      if (!signal.aborted) setActive(Number(result.activeUsers) || 0);
+    } catch { if (!signal.aborted) setActive(null); }
+  }, undefined, 60000), []);
+  useEffect(() => {
+    if (tab !== 'sales' && tab !== 'products') return;
+    const controller = new AbortController();
+    setRevenue(null);
+    setRevenueError('');
+    fetch(`/api/admin/revenue?range=${period}`, { signal: controller.signal }).then(async response => {
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Sales data could not load.');
+      if (!controller.signal.aborted) setRevenue(result as Revenue);
+    }).catch(cause => { if (!controller.signal.aborted) setRevenueError(cause instanceof Error ? cause.message : 'Sales data could not load.'); });
+    return () => controller.abort();
+  }, [tab, period]);
 
-  useEffect(() => startForegroundPolling(fetchData, undefined, DASHBOARD_REFRESH_INTERVAL), [range]);
+  const cards = [
+    { label: 'Page views', value: data?.stats.totalViews ?? null, icon: Eye },
+    { label: data?.history ? 'Reported visitors' : 'Unique visitors', value: data?.stats.uniqueVisitors ?? null, icon: Users },
+    { label: 'Online now', value: active, icon: Activity },
+    { label: 'Events', value: data?.stats.totalEvents ?? null, icon: MousePointer2 },
+  ];
+  const chart = data?.charts.viewsChartData || [];
+  const max = Math.max(1, ...chart.map(point => point.views || 0));
+  const chartStep = period === 'ytd' ? Math.max(1, Math.ceil(chart.length / 12)) : period === '90d' ? Math.max(1, Math.ceil(chart.length / 20)) : 1;
+  const bars = Array.from({ length: Math.ceil(chart.length / chartStep) }, (_, index) => {
+    const rows = chart.slice(index * chartStep, (index + 1) * chartStep);
+    return { name: rows[0]?.name || '', views: rows.reduce((sum, row) => sum + (row.views || 0), 0) };
+  });
+  const maxBar = Math.max(max, ...bars.map(bar => bar.views));
 
-  useEffect(() => startForegroundPolling(fetchActiveVisitors, undefined, ACTIVE_VISITOR_REFRESH_INTERVAL), []);
-
-  if (loading && !data) {
-    return (
-      <div className="h-screen flex items-center justify-center bg-white">
-        <div className="flex flex-col items-center gap-4">
-          <RefreshCcw className="w-8 h-8 animate-spin text-black" />
-          <p className="text-[10px] font-bold uppercase tracking-[0.3em] opacity-30">
-            Synchronizing Data...
-          </p>
+  return <div className={styles.analytics}>
+    <header className={styles.heading}>
+      <div><p className={styles.eyebrow}>Store performance</p><h1>Analytics<span>.</span></h1><p>Traffic and customer activity for BLING’D.</p></div>
+      <AnalyticsPeriod id="analytics-period" value={period} onChange={value => { setPeriod(value); setData(null); }} />
+    </header>
+    <nav className={styles.tabs} aria-label="Analytics sections">
+      {(Object.keys(labels) as Tab[]).map(key => <button key={key} className={tab === key ? styles.selected : ''} aria-current={tab === key ? 'page' : undefined} onClick={() => setTab(key)}>{labels[key]}</button>)}
+    </nav>
+    {error && <div className={styles.notice} role="alert">{error}<button onClick={() => setRevision(value => value + 1)}><RefreshCcw size={15} /> Retry</button></div>}
+    {loading && !data && <p className={styles.empty} role="status">Loading analytics…</p>}
+    {data && <>
+      {data.history && <div className={styles.notice}><p>{data.history.notice}</p><p>{data.history.breakdownNotice}</p>{data.stats.uniqueVisitors === null && <p>An exact distinct visitor total is unavailable for this period.</p>}</div>}
+      <section className={styles.tiles} aria-label="Analytics totals">
+        {cards.map(card => <div className={styles.tile} key={card.label}>
+          <div><span>{card.label}</span><card.icon size={18} /></div>
+          <strong><AnimatedMetric key={period + card.label} value={card.value} /></strong>
+        </div>)}
+      </section>
+      {tab === 'overview' && <div className={styles.two}>
+        <section className={styles.panel}><div className={styles.panelTop}><div><h2>Page views over time</h2><p>Recorded visits in the selected period</p></div><ArrowUpRight size={18} /></div>
+          {bars.length ? <div className={styles.chart} role="img" aria-label="Page views over time">
+            {bars.map((bar, index) => <div className={styles.barCol} key={index} title={`${bar.name}: ${fmt(bar.views)} page views`}>
+              <div className={styles.barTrack}><span style={{ height: `${Math.max(2, bar.views / maxBar * 100)}%` }} /></div>
+              <small>{index % Math.max(1, Math.ceil(bars.length / 6)) === 0 ? bar.name : ''}</small>
+            </div>)}
+          </div> : <p className={styles.empty}>No page views recorded for this period.</p>}
+        </section>
+        <Breakdown title="Top pages" rows={data.charts.topPages} empty="No pages recorded for this period." />
+        {data.charts.pageFlow && <Breakdown title="Shopping journey page views" rows={data.charts.pageFlow} empty="No shopping page views recorded for this period." />}
+        <Breakdown title="Traffic sources" rows={data.charts.referrerData} empty="No referrer breakdown available." />
+      </div>}
+      {tab === 'visitors' && <>
+        <div className={styles.map}><VisitorGlobe locations={data.charts.locationData} regions={[]} metric={data.history ? 'pageviews' : 'visitors'} /></div>
+        <div className={styles.two}>
+          <Breakdown title="Countries" rows={data.charts.locationData} empty="No country breakdown available." />
+          <Breakdown title="Traffic sources" rows={data.charts.referrerData} empty="No referrer breakdown available." />
+          <Breakdown title="Devices" rows={data.charts.deviceData} empty="No device breakdown available." />
+          <Breakdown title="Most visited pages" rows={data.charts.topPages} empty="No pages recorded for this period." />
         </div>
-      </div>
-    );
-  }
-
-  if (error && !data) {
-    return (
-      <div className="min-h-[60vh] flex items-center justify-center bg-white px-6">
-        <div className="max-w-lg text-center space-y-4">
-          <h1 className="text-3xl font-bold tracking-tight text-black">
-            Analytics connection needed
-          </h1>
-          <p className="text-sm leading-6 text-zinc-500">{error}</p>
-          <button
-            onClick={() => void fetchData()}
-            className="rounded-xl bg-black px-5 py-3 text-[10px] font-bold uppercase tracking-widest text-white"
-          >
-            Try again
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  const StatCard = ({ title, value, icon: Icon, trend, subtext }: any) => (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="bg-white border border-zinc-100 p-8 rounded-[2rem] shadow-sm hover:shadow-xl hover:shadow-zinc-100 transition-all group"
-    >
-      <div className="flex justify-between items-start mb-6">
-        <div className="w-12 h-12 bg-zinc-50 rounded-2xl flex items-center justify-center group-hover:bg-black group-hover:text-white transition-colors">
-          <Icon size={20} />
-        </div>
-        {trend && (
-          <div
-            className={`flex items-center gap-1 text-[10px] font-bold px-2 py-1 rounded-full ${trend > 0 ? "bg-emerald-50 text-emerald-600" : "bg-rose-50 text-rose-600"}`}
-          >
-            {trend > 0 ? (
-              <ArrowUpRight size={12} />
-            ) : (
-              <ArrowDownRight size={12} />
-            )}
-            {Math.abs(trend)}%
-          </div>
-        )}
-      </div>
-      <div className="space-y-1">
-        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400">
-          {title}
-        </p>
-        <h3 className="text-3xl font-bold tracking-tighter text-black">
-          {value}
-        </h3>
-        <p className="text-[10px] font-medium text-zinc-300">{subtext}</p>
-      </div>
-    </motion.div>
-  );
-
-  return (
-    <div className="space-y-12 pb-20">
-      {/* Header */}
-      <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-8">
-        <div className="space-y-4">
-          <div className="flex items-center gap-3">
-            <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse" />
-            <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-emerald-600">
-              System_Live
-            </span>
-          </div>
-          <h1 className="text-4xl lg:text-5xl font-bold tracking-tight text-black leading-none">
-            Analytics
-          </h1>
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400 max-w-xs">
-            {data.source === "appwrite" ? "Appwrite traffic insights · cached for five minutes. Daily unique visitors can include the same person on different days." : "User behavior & traffic insights. Data may take a few minutes to refresh."}
-          </p>
-        </div>
-
-        <div className="flex items-center gap-3 bg-zinc-50 p-1.5 rounded-2xl border border-zinc-100">
-          {["24h", "7d", "30d"].map((r) => (
-            <button
-              key={r}
-              onClick={() => setRange(r)}
-              className={`px-6 py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-widest transition-all ${range === r ? "bg-white text-black shadow-sm" : "text-zinc-400 hover:text-zinc-600"}`}
-            >
-              {r}
-            </button>
-          ))}
-        </div>
-      </header>
-
-      {/* Quick Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <StatCard
-          title="Total Page Views"
-          value={data.stats.totalViews.toLocaleString()}
-          icon={Eye}
-          subtext="Total interactions across site"
-        />
-        <StatCard
-          title={data.source === "appwrite" ? "Daily unique visitors" : "Unique Visitors"}
-          value={data.stats.uniqueVisitors.toLocaleString()}
-          icon={Users}
-          subtext={data.source === "appwrite" ? "Human traffic · daily identities" : "Individual device sessions"}
-        />
-        <StatCard
-          title={data.source === "appwrite" ? "Recent visitors" : "Currently Online"}
-          value={activeUsers === null ? "—" : activeUsers.toLocaleString()}
-          icon={Clock}
-          subtext={
-            activeVisitorsError
-              ? `Could not refresh · ${activeVisitorsError}`
-              : "Seen in the last 2 minutes"
-          }
-        />
-        <StatCard
-          title="Total Events"
-          value={data.stats.totalEvents.toLocaleString()}
-          icon={MousePointer2}
-          subtext="Custom interaction points"
-        />
-      </div>
-
-      <VisitorLocationMap locations={data.charts.locationData} />
-
-      {/* Main Charts */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Page Views Over Time */}
-        <div className="lg:col-span-2 bg-white border border-zinc-100 p-10 rounded-[3rem] shadow-sm">
-          <div className="flex justify-between items-start mb-10">
-            <div className="space-y-1">
-              <h3 className="text-xl font-bold tracking-tight text-black">
-                Traffic Velocity
-              </h3>
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400">
-                Interaction volume distribution
-              </p>
-            </div>
-          </div>
-          <div className="h-[350px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={data.charts.viewsChartData}>
-                <defs>
-                  <linearGradient id="colorViews" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#000" stopOpacity={0.05} />
-                    <stop offset="95%" stopColor="#000" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid
-                  strokeDasharray="3 3"
-                  vertical={false}
-                  stroke="#f4f4f5"
-                />
-                <XAxis
-                  dataKey="name"
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fontSize: 10, fontWeight: 700, fill: "#a1a1aa" }}
-                  dy={10}
-                />
-                <YAxis
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fontSize: 10, fontWeight: 700, fill: "#a1a1aa" }}
-                />
-                <Tooltip
-                  contentStyle={{
-                    borderRadius: "1.5rem",
-                    border: "none",
-                    boxShadow: "0 20px 25px -5px rgb(0 0 0 / 0.1)",
-                    fontSize: "10px",
-                    fontWeight: "bold",
-                    textTransform: "uppercase",
-                    letterSpacing: "0.1em",
-                  }}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="views"
-                  stroke="#000"
-                  strokeWidth={2}
-                  fillOpacity={1}
-                  fill="url(#colorViews)"
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-        {/* Device Breakdown */}
-        <div className="bg-white border border-zinc-100 p-10 rounded-[3rem] shadow-sm">
-          <div className="space-y-1 mb-10">
-            <h3 className="text-xl font-bold tracking-tight text-black">
-              Device Index
-            </h3>
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400">
-              Hardware classification
-            </p>
-          </div>
-          <div className="h-[250px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={data.charts.deviceData}
-                  innerRadius={60}
-                  outerRadius={80}
-                  paddingAngle={5}
-                  dataKey="value"
-                >
-                  {data.charts.deviceData.map((_: any, index: number) => (
-                    <Cell
-                      key={`cell-${index}`}
-                      fill={COLORS[index % COLORS.length]}
-                    />
-                  ))}
-                </Pie>
-                <Tooltip />
-              </PieChart>
-            </ResponsiveContainer>
-          </div>
-          <div className="space-y-3 mt-8">
-            {data.charts.deviceData.map((d: any, i: number) => (
-              <div
-                key={d.name}
-                className="flex justify-between items-center text-[10px] font-bold uppercase tracking-widest"
-              >
-                <div className="flex items-center gap-2">
-                  <div
-                    className="w-2 h-2 rounded-full"
-                    style={{ backgroundColor: COLORS[i % COLORS.length] }}
-                  />
-                  <span className="text-zinc-500">{d.name || "Unknown"}</span>
-                </div>
-                <span className="text-black">
-                  {(data.source === "appwrite" ? data.stats.uniqueVisitors : data.stats.totalViews) > 0
-                    ? Math.round((d.value / (data.source === "appwrite" ? data.stats.uniqueVisitors : data.stats.totalViews)) * 100)
-                    : 0}
-                  %
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* Top Pages */}
-        <div className="bg-white border border-zinc-100 p-10 rounded-[3rem] shadow-sm">
-          <div className="space-y-1 mb-10">
-            <h3 className="text-xl font-bold tracking-tight text-black">
-              Asset Popularity
-            </h3>
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400">
-              Most visited route identifiers
-            </p>
-          </div>
-          <div className="space-y-6">
-            {data.charts.topPages.map((page: any) => (
-              <div key={page.name} className="space-y-2">
-                <div className="flex justify-between text-[10px] font-bold uppercase tracking-widest">
-                  <span className="text-black truncate max-w-[250px]">
-                    {page.name}
-                  </span>
-                  <span className="text-zinc-400">
-                    {page.value.toLocaleString()} {data.source === "appwrite" ? "visitors" : "views"}
-                  </span>
-                </div>
-                <div className="h-1.5 w-full bg-zinc-50 rounded-full overflow-hidden">
-                  <motion.div
-                    initial={{ width: 0 }}
-                    animate={{
-                      width: `${data.charts.topPages[0].value > 0 ? (page.value / data.charts.topPages[0].value) * 100 : 0}%`,
-                    }}
-                    className="h-full bg-black rounded-full"
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Global Distribution */}
-        <div className="bg-white border border-zinc-100 p-10 rounded-[3rem] shadow-sm">
-          <div className="space-y-1 mb-10">
-            <h3 className="text-xl font-bold tracking-tight text-black">
-              Geographic Flow
-            </h3>
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400">
-              Top country origin points
-            </p>
-          </div>
-          <div className="space-y-6">
-            {data.charts.locationData.slice(0, 8).map((loc: any) => (
-              <div
-                key={loc.name}
-                className="flex justify-between items-center pb-4 border-b border-zinc-50 last:border-0"
-              >
-                <div className="flex items-center gap-4">
-                  <div className="w-8 h-8 bg-zinc-50 rounded-lg flex items-center justify-center text-[10px] font-black uppercase">
-                    {loc.name.substring(0, 2)}
-                  </div>
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-black">
-                    {loc.name}
-                  </span>
-                </div>
-                <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest">
-                  {loc.value.toLocaleString()} {data.source === "appwrite" ? "visitors" : "page views"}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+        <p className={styles.empty}>Country breakdown comes from the active analytics source. Regional detail is unavailable.</p>
+      </>}
+      {(tab === 'sales' || tab === 'products') && revenueError && <div className={styles.notice} role="alert">{revenueError}</div>}
+      {(tab === 'sales' || tab === 'products') && !revenue && !revenueError && <p className={styles.empty}>Loading store performance…</p>}
+      {tab === 'sales' && revenue && <>
+        <section className={styles.tiles} aria-label="Sales totals">
+          {[['Revenue', revenue.summary.totalRevenue, true], ['Orders', revenue.summary.orderCount, false], ['Average order', revenue.summary.averageOrderValue, true], ['Units sold', revenue.summary.unitCount, false]].map(([label, value, currency]) =>
+            <div className={styles.tile} key={String(label)}><div><span>{label}</span></div><strong>{currency ? `₦${fmt(Number(value))}` : <AnimatedMetric value={Number(value)} />}</strong></div>)}
+        </section>
+        <section className={styles.panel}><h2>Revenue by period</h2><div className={styles.chart} role="img" aria-label="Revenue by period">
+          {revenue.series.map((point, index) => <div className={styles.barCol} key={index} title={`${point.label}: ₦${fmt(point.revenue)}`}><div className={styles.barTrack}><span style={{ height: `${Math.max(2, point.revenue / Math.max(1, ...revenue.series.map(item => item.revenue)) * 100)}%` }} /></div><small>{index % Math.max(1, Math.ceil(revenue.series.length / 7)) === 0 ? point.label : ''}</small></div>)}
+        </div></section>
+        <Breakdown title="Best selling products" rows={revenue.dropBreakdown.flatMap(drop => drop.products).sort((a, b) => b.revenue - a.revenue).slice(0, 8).map(item => ({ name: item.name, value: item.revenue }))} empty="No paid product sales in this period." />
+      </>}
+      {tab === 'products' && revenue && <div className={styles.two}>
+        <Breakdown title="Most viewed product pages" rows={data.charts.productPages || data.charts.topPages.filter(row => row.name.includes('/product-details/'))} empty="No product page views recorded for this period." />
+        <Breakdown title="Products sold" rows={revenue.dropBreakdown.flatMap(drop => drop.products).sort((a, b) => b.units - a.units).slice(0, 8).map(item => ({ name: item.name, value: item.units }))} empty="No product sales recorded for this period." />
+      </div>}
+      {tab === 'homepage' && <div className={styles.two}>
+        <Breakdown title="Shopping journey page views" rows={data.charts.pageFlow || []} empty="Page journey data is unavailable for this period." />
+        <Breakdown title="Where visits continue" rows={data.charts.topPages.filter(row => row.name !== '/')} empty="No onward page views recorded for this period." />
+        <Breakdown title="Traffic sources" rows={data.charts.referrerData} empty="No referrer breakdown available." />
+        <p className={styles.empty}>These counts are page views at each step, not a visitor conversion funnel. Section scroll tracking is not currently collected.</p>
+      </div>}
+      <p className={styles.updated}><Globe2 size={14} /> {data.window ? `Showing ${new Date(data.window.since).toLocaleDateString('en-NG')} to ${new Date(data.window.until).toLocaleDateString('en-NG')}` : 'Updated from the store analytics source'}</p>
+    </>}
+  </div>;
 }

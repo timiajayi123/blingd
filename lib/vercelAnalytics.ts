@@ -55,7 +55,8 @@ function roundedNow() {
 }
 
 function rangeStart(range: string, until: Date) {
-  const duration = range === "30d" ? 30 : range === "7d" ? 7 : 1;
+  if (range === "ytd") return new Date(Date.UTC(until.getUTCFullYear(), 0, 1));
+  const duration = range === "90d" ? 90 : range === "30d" ? 30 : range === "7d" ? 7 : 1;
   return new Date(until.getTime() - duration * 24 * 60 * 60 * 1000);
 }
 
@@ -75,14 +76,14 @@ export async function getVercelAnalyticsDashboard(range = "24h") {
     since: since.toISOString(),
     until: until.toISOString(),
   };
-  const timeGroup = range === "24h" ? "hour" : "day";
+  const timeGroup = range === "24h" ? "hour" : range === "ytd" ? "month" : "day";
   const [count, trend, pages, devices, referrers, countries, events] =
     await Promise.all([
       queryVercel<any>("visits/count", common),
       queryVercel<any>("visits/aggregate", {
         ...common,
         by: timeGroup,
-        limit: range === "30d" ? 31 : range === "7d" ? 8 : 25,
+        limit: range === "ytd" ? 13 : range === "90d" ? 91 : range === "30d" ? 31 : range === "7d" ? 8 : 25,
       }),
       queryVercel<any>("visits/aggregate", {
         ...common,

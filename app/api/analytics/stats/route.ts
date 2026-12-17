@@ -9,10 +9,10 @@ export async function GET(request: Request) {
 
   try {
     const { searchParams } = new URL(request.url);
-    const requestedRange = searchParams.get("range") || "24h";
-    const range = ["24h", "7d", "30d"].includes(requestedRange)
+    const requestedRange = searchParams.get("range") || "30d";
+    const range = ["24h", "7d", "30d", "90d", "ytd"].includes(requestedRange)
       ? requestedRange
-      : "24h";
+      : "30d";
     return NextResponse.json(process.env.ANALYTICS_PROVIDER === "appwrite" ? await getAppwriteAnalyticsDashboard(request, range) : await getVercelAnalyticsDashboard(range), { headers: { "Cache-Control": "private, no-store" } });
   } catch (error: any) {
     console.error("Analytics API error:", error);

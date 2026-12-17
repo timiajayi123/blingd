@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 const TIME_ZONE = "Africa/Lagos";
 const EXCLUDED_STATUSES = new Set(["cancelled", "refunded", "failed", "unpaid", "payment_failed", "declined", "abandoned"]);
-const RANGE_DAYS: Record<string, number | null> = { "7d": 7, "30d": 30, "90d": 90, "12m": 365, all: null };
+const RANGE_DAYS: Record<string, number | null> = { "7d": 7, "30d": 30, "90d": 90, ytd: null, "12m": 365, all: null };
 
 function dateParts(date: Date) {
   const parts = new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(date);
@@ -90,11 +90,11 @@ export async function GET(request: Request) {
     const requestedGroup = searchParams.get("group");
     const requestedDrop = searchParams.get("drop") || "all";
     const selectedDropId = requestedDrop === "all" ? null : requestedDrop;
-    const group: "day" | "month" = requestedGroup === "month" || (requestedGroup !== "day" && (range === "12m" || range === "all")) ? "month" : "day";
+    const group: "day" | "month" = requestedGroup === "month" || (requestedGroup !== "day" && (range === "12m" || range === "ytd" || range === "all")) ? "month" : "day";
     const now = new Date();
     const days = RANGE_DAYS[range];
-    const start = days ? new Date(now.getTime() - days * 24 * 60 * 60 * 1000) : null;
-    const previousStart = days && start ? new Date(start.getTime() - days * 24 * 60 * 60 * 1000) : null;
+    const start = range === "ytd" ? new Date(Date.UTC(now.getUTCFullYear(), 0, 1)) : days ? new Date(now.getTime() - days * 24 * 60 * 60 * 1000) : null;
+    const previousStart = start ? new Date(start.getTime() - (now.getTime() - start.getTime())) : null;
 
     const [rawOrders, products, drops] = await Promise.all([
       loadRevenueOrders(),
