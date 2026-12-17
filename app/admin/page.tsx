@@ -1,157 +1,150 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Package, ShoppingCart, TrendingUp, ArrowRight, Eye, EyeOff, LoaderCircle } from 'lucide-react';
-import Link from 'next/link';
-import { motion } from 'framer-motion';
+import { ArrowUpRight, ArrowDownRight, Boxes, Eye, EyeOff, Package, ShoppingCart, TrendingUp, RefreshCw, CheckCircle2, LockKeyhole, Send, Plus, Radio } from 'lucide-react';
+import { MaintenanceNavLink as Link } from '@/components/admin/MaintenanceAccess';
 import { formatCurrency } from '@/lib/utils';
 import { parseOrderPayload } from '@/lib/orderPayload';
+import styles from './overview.module.css';
+import AnalyticsPeriod, { periodStart, type Period } from '@/components/admin/AnalyticsPeriod';
+import AnimatedMetric from '@/components/admin/AnimatedMetric';
+import { startForegroundPolling } from '@/lib/foregroundPolling';
 
-function getOrderFulfilmentStatus(order: any) {
-  const { status } = parseOrderPayload(order.items);
-  return String(order.status || status || 'paid').toLowerCase();
+type Order = { $id?: string; orderNumber?: string; customerName?: string; userName?: string; name?: string; status?: string; items?: unknown; total?: number | string; totalAmount?: number | string; $createdAt?: string };
+type Day = { label: string; value: number };
+const paidStates = new Set(['paid', 'processing', 'confirmed', 'shipped', 'delivered', 'completed', 'fulfilled']);
+function statusOf(order: Order) {
+  return String(order.status || parseOrderPayload(order.items).status || 'paid').toLowerCase();
+}
+function amountOf(order: Order) {
+  const amount = Number(order.total ?? order.totalAmount ?? 0);
+  return Number.isFinite(amount) && amount > 0 ? amount : 0;
+}
+function recentDays(orders: Order[], period: Period): Day[] {
+  const now = Date.now();
+  const start = periodStart(period, new Date(now));
+  const bucketDays = period === 'ytd' ? 30 : period === '90d' ? 7 : 1;
+  const count = Math.ceil((now - start) / (bucketDays * 86400000));
+  return Array.from({ length: count }, (_, index) => {
+    const from = start + index * bucketDays * 86400000;
+    const until = Math.min(now, from + bucketDays * 86400000);
+    const label = new Date(from).toLocaleDateString('en-NG', { month: 'short', ...(period === 'ytd' ? {} : { day: 'numeric' }) });
+    return { label, value: orders.reduce((sum, order) => {
+      const created = Date.parse(order.$createdAt || '');
+      return created >= from && created < until && paidStates.has(statusOf(order)) ? sum + amountOf(order) : sum;
+    }, 0) };
+  });
 }
 
 export default function AdminDashboard() {
-  const [showValues, setShowValues] = useState(true);
-  const [statsData, setStatsData] = useState<Record<'totalProducts' | 'pendingOrders' | 'totalRevenue', number | null>>({
-    totalProducts: null,
-    pendingOrders: null,
-    totalRevenue: null,
-  });
-  const [loadingStats, setLoadingStats] = useState({ totalProducts: true, pendingOrders: true, totalRevenue: true });
+  const [visible, setVisible] = useState(true);
+  const [period, setPeriod] = useState<Period>('30d');
+  const [data, setData] = useState<{ products: number; orders: Order[]; total: number } | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [revision, setRevision] = useState(0);
+  const [activeVisitors, setActiveVisitors] = useState<number | null>(null);
 
   useEffect(() => {
-    let disposed = false;
     const controller = new AbortController();
-    async function loadStat(key: keyof typeof statsData, load: () => Promise<number>) {
-      try {
-        const value = await load();
-        if (!disposed) setStatsData(current => ({ ...current, [key]: value }));
-      } catch {
-        if (!disposed) setStatsData(current => ({ ...current, [key]: null }));
-      } finally {
-        if (!disposed) setLoadingStats(current => ({ ...current, [key]: false }));
-      }
-    }
-    async function list(collection: string) {
+    setFailed(false);
+    const list = async (collection: string) => {
       const response = await fetch('/api/admin', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'list', collection }),
-        cache: 'no-store', signal: controller.signal,
+        body: JSON.stringify({ action: 'list', collection }), signal: controller.signal,
       });
-      if (!response.ok) throw new Error(`Could not load ${collection}`);
-      return response.json();
-    }
-    // Each card settles independently: an orders failure must never erase
-    // a successful catalog count. Appwrite total also includes paginated rows.
-    void loadStat('totalProducts', async () => {
-      const data = await list('products');
-      if (typeof data.total !== 'number' || !Number.isFinite(data.total)) throw new Error('Invalid product count');
-      return data.total;
-    });
-    void loadStat('pendingOrders', async () => {
-      const data = await list('orders');
-      return (data.documents || []).filter((order: any) => ['paid', 'pending'].includes(getOrderFulfilmentStatus(order))).length;
-    });
-    void loadStat('totalRevenue', async () => {
-      const response = await fetch('/api/admin/revenue?range=all', { cache: 'no-store', signal: controller.signal });
-      if (!response.ok) throw new Error('Could not load revenue');
-      const data = await response.json();
-      if (typeof data.summary?.allTimeRevenue !== 'number') throw new Error('Invalid revenue');
-      return data.summary.allTimeRevenue;
-    });
-    return () => { disposed = true; controller.abort(); };
-  }, []);
+      if (!response.ok) throw new Error('Unable to load overview');
+      const result = await response.json();
+      if (!Array.isArray(result.documents)) throw new Error('Invalid overview data');
+      return result.documents as unknown[];
+    };
+    Promise.all([list('products'), list('orders')]).then(([products, rawOrders]) => {
+      if (controller.signal.aborted) return;
+      const orders = rawOrders as Order[];
+      setData({ products: products.length, orders, total: rawOrders.length });
+    }).catch(() => { if (!controller.signal.aborted) setFailed(true); });
+    return () => controller.abort();
+  }, [revision]);
+  useEffect(() => startForegroundPolling(async signal => {
+    try {
+      const response = await fetch('/api/analytics/active', { signal });
+      const result = await response.json();
+      if (!response.ok) throw new Error('Active visitors unavailable');
+      if (!signal.aborted) setActiveVisitors(Number(result.activeUsers) || 0);
+    } catch { if (!signal.aborted) setActiveVisitors(null); }
+  }, undefined, 60000), []);
 
-  const stats = [
-    { name: 'Total Products', loading: loadingStats.totalProducts, value: statsData.totalProducts?.toString() ?? 'Unavailable', icon: Package, href: '/admin/products' },
-    { name: 'Pending Orders', loading: loadingStats.pendingOrders, value: statsData.pendingOrders?.toString() ?? 'Unavailable', icon: ShoppingCart, href: '/admin/orders' },
-    { name: 'Total Revenue', loading: loadingStats.totalRevenue, value: statsData.totalRevenue === null ? 'Unavailable' : formatCurrency(statsData.totalRevenue, 'NGN'), icon: TrendingUp, href: '/admin/revenue' },
+  const days = data ? recentDays(data.orders, period) : [];
+  const start = periodStart(period);
+  const selectedOrders = data?.orders.filter(order => Date.parse(order.$createdAt || '') >= start) || [];
+  const paidOrders = selectedOrders.filter(order => paidStates.has(statusOf(order)));
+  const revenue = paidOrders.reduce((sum, order) => sum + amountOf(order), 0);
+  const windowLength = Date.now() - start;
+  const previousRevenue = (data?.orders || []).filter(order => {
+    const created = Date.parse(order.$createdAt || '');
+    return created >= start - windowLength && created < start && paidStates.has(statusOf(order));
+  }).reduce((sum, order) => sum + amountOf(order), 0);
+  const change = previousRevenue > 0 ? (revenue - previousRevenue) / previousRevenue * 100 : null;
+  const averageOrder = paidOrders.length ? revenue / paidOrders.length : 0;
+  const [selectedBar, setSelectedBar] = useState<number | null>(null);
+  const max = Math.max(1, ...days.map(day => day.value));
+  const metric = (value: number, currency = false) => !visible ? '••••••' : !data ? '—' :
+    <AnimatedMetric key={period + ':' + value} value={value} format={currency ? amount => formatCurrency(amount, 'NGN') : undefined} />;
+  const cards = [
+    { name: 'Paid orders', value: paidOrders.length, icon: ShoppingCart, href: '/admin/orders', currency: false },
+    { name: 'Paid sales', value: revenue, icon: TrendingUp, href: '/admin/revenue', currency: true },
+    { name: 'Average order', value: averageOrder, icon: Package, href: '/admin/revenue', currency: true },
   ];
+  const needs = data?.orders.filter(order => ['paid', 'pending', 'processing'].includes(statusOf(order))).length || 0;
+  const latest = [...(data?.orders || [])].sort((a, b) => Date.parse(b.$createdAt || '') - Date.parse(a.$createdAt || '')).slice(0, 5);
 
-  return (
-    <div className="space-y-16">
-      <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
-        <div className="space-y-4">
-          <h1 className="text-4xl lg:text-5xl font-bold tracking-tight text-black leading-none">
-            Overview
-          </h1>
-          <div className="flex items-center gap-4 text-[10px] font-bold tracking-[0.2em] uppercase text-zinc-400">
-            Welcome BLING’D
-          </div>
-        </div>
-        
-        <button 
-          onClick={() => setShowValues(!showValues)}
-          className="flex items-center gap-2 px-4 py-2 bg-zinc-50 border border-zinc-100 rounded-xl text-zinc-500 hover:text-black hover:border-zinc-200 transition-all text-[10px] font-bold uppercase tracking-widest"
-        >
-          {showValues ? <Eye size={14} /> : <EyeOff size={14} />}
-          {showValues ? 'Hide Sensitive Info' : 'Show Sensitive Info'}
+  return <div className={styles.overview}>
+    <header className={styles.heading}>
+      <div><p className={styles.eyebrow}>BLING’D workspace</p><h1>Overview<span>.</span></h1></div>
+      <div className={styles.headingActions}>
+        <div className={styles.period}><AnalyticsPeriod id="overview-period" value={period} onChange={setPeriod} /></div>
+        <button className={styles.toggle} onClick={() => setVisible(!visible)} aria-pressed={!visible}>
+          {visible ? <Eye size={17} /> : <EyeOff size={17} />} {visible ? 'Hide values' : 'Show values'}
         </button>
-      </header>
-
-      {/* Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-        {stats.map((stat, idx) => (
-          <Link href={stat.href} key={stat.name}>
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: idx * 0.1 }}
-              className="bg-white border border-zinc-100 p-10 hover:shadow-xl hover:shadow-zinc-200/50 transition-all duration-300 rounded-3xl group cursor-pointer h-full"
-            >
-              <div className="flex justify-between items-start mb-8">
-                <div className="w-12 h-12 bg-zinc-50 rounded-2xl flex items-center justify-center group-hover:bg-black transition-colors duration-300">
-                  <stat.icon size={24} className="text-black group-hover:text-white transition-colors duration-300" />
-                </div>
-                <ArrowRight size={16} className="text-zinc-200 group-hover:text-black group-hover:translate-x-1 transition-all duration-300" />
-              </div>
-              <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-2">{stat.name}</p>
-              <div className="flex min-h-11 items-center text-4xl font-bold tracking-tighter text-black">
-                {stat.loading ? (
-                  <LoaderCircle className="h-8 w-8 animate-spin text-zinc-400" aria-label={`Loading ${stat.name}`} />
-                ) : showValues ? stat.value : '••••••'}
-              </div>
-            </motion.div>
-          </Link>
-        ))}
       </div>
-
-      {/* Quick Actions */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-8">
-        <div className="space-y-8">
-          <h3 className="text-[10px] font-bold tracking-[0.2em] uppercase text-zinc-400">Quick Actions</h3>
-          <div className="grid grid-cols-1 gap-4">
-            <Link 
-              href="/admin/products"
-              className="flex items-center justify-between p-8 bg-black text-white font-bold uppercase tracking-widest text-xs rounded-3xl hover:bg-zinc-800 transition-all group"
-            >
-              Inventory Management
-              <ArrowRight size={18} className="group-hover:translate-x-2 transition-transform" />
-            </Link>
-            <Link 
-              href="/admin/orders"
-              className="flex items-center justify-between p-8 bg-white border border-zinc-100 text-black font-bold uppercase tracking-widest text-xs rounded-3xl hover:border-black transition-all group"
-            >
-              Order Stream
-              <ArrowRight size={18} className="group-hover:translate-x-2 transition-transform" />
-            </Link>
-          </div>
-        </div>
-
-        <div className="bg-zinc-50/50 border border-zinc-100 p-10 rounded-[2.5rem] flex flex-col justify-center space-y-6">
-          <div className="w-14 h-14 bg-white shadow-sm rounded-2xl flex items-center justify-center">
-            <Package size={28} className="text-zinc-300" />
-          </div>
-          <div className="space-y-2">
-            <p className="text-xl font-bold tracking-tight">System Status</p>
-            <p className="text-sm text-zinc-500 leading-relaxed">
-              {Object.values(loadingStats).some(Boolean) ? 'Loading dashboard data…' : Object.values(statsData).some(value => value === null) ? 'Some dashboard data could not be loaded. Available totals are shown above.' : 'Dashboard totals loaded from your store.'}
-            </p>
-          </div>
-        </div>
+    </header>
+    {failed && <div className={styles.error} role="alert">Overview could not load.
+      <button onClick={() => { setData(null); setRevision(value => value + 1); }}><RefreshCw size={15} /> Retry</button>
+    </div>}
+    <div className={styles.dashboardGrid}><div className={styles.primaryColumn}>
+    <section className={styles.hero} aria-label="Sales overview">
+      <div className={styles.heroTop}><span>Sales from loaded orders</span></div>
+      <strong className={styles.figure}>{metric(revenue, true)}</strong>
+      <p>Paid order value for the selected period {change !== null && <span className={`${styles.change} ${change < 0 ? styles.negative : ''}`}>{change >= 0 ? <ArrowUpRight size={15} /> : <ArrowDownRight size={15} />}{Math.abs(change).toFixed(1)}% versus the previous period</span>}</p>
+      <div className={styles.chart} aria-label="Paid order value across the selected period">
+        {(days.length ? days : [{ label: '—', value: 0 }]).map((day, index) =>
+          <button type="button" className={`${styles.barColumn} ${selectedBar === index ? styles.barSelected : ''}`} key={index} aria-label={`${day.label}: ${formatCurrency(day.value, 'NGN')}`} onClick={() => setSelectedBar(index)}>
+            <div className={styles.barTrack}><div className={styles.bar} style={{ height: visible ? `${Math.max(3, day.value / max * 100)}%` : '3%' }}
+              title={visible && data ? formatCurrency(day.value, 'NGN') : undefined} /></div>
+            <span>{period === '30d' && index % 5 !== 0 ? '' : day.label}</span>
+          </button>)}
       </div>
-    </div>
-  );
+      <p className={styles.chartRead} aria-live="polite">{selectedBar !== null && days[selectedBar] ? `${days[selectedBar].label}: ${visible ? formatCurrency(days[selectedBar].value, 'NGN') : 'Hidden'}` : 'Select a bar to see its sales.'}</p>
+    </section>
+    <section className={styles.cards} aria-label="Store summary">
+      {cards.map(card => <Link href={card.href} key={card.name} className={styles.card}>
+        <div className={styles.cardTop}><card.icon size={19} /><ArrowUpRight size={16} /></div>
+        <strong>{metric(card.value, card.currency)}</strong><span>{card.name}</span>
+      </Link>)}
+    </section>
+    <section className={styles.live} aria-label="Live on the site"><span><Radio size={15} /> Live on the site</span><strong>{activeVisitors === null ? '—' : <AnimatedMetric value={activeVisitors} />}</strong><small>browsing now</small></section>
+    <section className={styles.latest}><div className={styles.sectionHead}><h2>Latest orders</h2><Link href="/admin/orders">See all <ArrowUpRight size={15} /></Link></div>
+      {latest.length ? latest.map(order => <Link className={styles.orderRow} key={order.$id || order.orderNumber} href="/admin/orders"><span className={styles.orderDot} /><span><strong>{order.customerName || order.userName || order.name || 'Customer'}</strong><small>{order.orderNumber || order.$id || 'Order'} · {statusOf(order)}</small></span><b>{formatCurrency(amountOf(order), 'NGN')}</b></Link>) : <p className={styles.noOrders}>New orders will appear here.</p>}
+    </section></div>
+    <div className={styles.secondaryColumn}>
+      <section className={styles.attention}><h2>Needs you</h2>{needs ? <Link href="/admin/orders" className={styles.attentionRow}><ShoppingCart size={20} /><span><strong>{needs} orders to review</strong><small>Open orders to check payment and fulfillment</small></span><ArrowUpRight size={16} /></Link> : <div className={styles.attentionRow}><CheckCircle2 size={20} /><span><strong>All clear</strong><small>No orders are waiting for review.</small></span></div>}</section>
+    <section className={styles.quick}>
+      <h2>Quick actions</h2>
+      <div className={styles.quickGrid}>
+        {[{ name: 'Add product', href: '/admin/products/new', icon: Plus }, { name: 'Review orders', href: '/admin/orders', icon: ShoppingCart }, { name: 'Manage stock', href: '/admin/stock', icon: Boxes }, { name: 'Newsletter', href: '/admin/broadcasts', icon: Send }, { name: 'Store settings', href: '/admin/settings', icon: LockKeyhole }, { name: 'Analytics', href: '/admin/analytics', icon: TrendingUp }].map(item =>
+          <Link key={item.href} href={item.href} className={styles.quickLink}>
+            <item.icon size={19} /><span>{item.name}</span><ArrowUpRight size={16} />
+          </Link>)}
+      </div>
+    </section></div></div>
+  </div>;
 }

@@ -1,0 +1,44 @@
+@font-face {
+  font-family: "BLINGD DM Sans";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("/fonts/dm-sans-latin.woff2") format("woff2");
+}
+
+.blingd-admin {
+  --admin-accent: #ff5757;
+  font-family: "BLINGD DM Sans", Arial, sans-serif;
+  background: radial-gradient(ellipse at 65% 0%, #202020 0%, transparent 38%), #0b0b0b;
+}
+.blingd-admin :where(h1, h2, h3, button, input, select, textarea) { font-family: inherit; }
+.blingd-admin main .bg-white { background-color: #151515; }
+.blingd-admin main .bg-zinc-50,
+.blingd-admin main .bg-zinc-100 { background-color: #202020; }
+.blingd-admin main .text-black,
+.blingd-admin main .text-zinc-900,
+.blingd-admin main .text-zinc-800 { color: #f4f4f1; }
+.blingd-admin main .text-zinc-400,
+.blingd-admin main .text-zinc-500,
+.blingd-admin main .text-zinc-600 { color: #a1a1a1; }
+.blingd-admin main .border-zinc-100,
+.blingd-admin main .border-zinc-200 { border-color: #2b2b2b; }
+.blingd-admin main input:not([type="checkbox"]):not([type="radio"]),
+.blingd-admin main select,
+.blingd-admin main textarea { color: #f4f4f1; background-color: #202020; border-color: #3a3a3a; }
+.blingd-admin :where(button, a, input, select, textarea):focus-visible { outline: 2px solid var(--admin-accent); outline-offset: 2px; }
+.blingd-admin-tabs { position: fixed; z-index: 100; inset: auto 0 0; display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; padding: 5px 4px calc(5px + env(safe-area-inset-bottom)); border-top: 1px solid #2b2b2b; background: #101010ee; backdrop-filter: blur(16px); }
+.blingd-admin-tabs > :is(a, button, span) { min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 0; border-radius: 9px; background: transparent; color: #a1a1a1; font-size: 10px; font-weight: 600; text-decoration: none; }
+.blingd-admin-tabs > [aria-current="page"] { color: white; background: #252525; }
+.blingd-admin-tabs > [aria-current="page"] svg { color: var(--admin-accent); }
+.blingd-admin-tabs > .blingd-admin-add { justify-self: center; width: 49px; height: 49px; min-height: 49px; border-radius: 14px; background: #e8434b; color: white; box-shadow: 0 6px 20px #e8434b44; transform: translateY(-8px); }
+.blingd-admin-tabs > .blingd-admin-tab-locked { color: #626262; }
+.blingd-admin-quick-overlay { position: fixed; z-index: 120; inset: 0; display: flex; align-items: flex-end; background: #000a; }
+.blingd-admin-quick { width: 100%; padding: 18px 16px calc(20px + env(safe-area-inset-bottom)); border: 1px solid #333; border-radius: 19px 19px 0 0; background: #151515; color: #f4f4f1; }
+.blingd-admin-quick-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; font-size: 18px; }
+.blingd-admin-quick-head button { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 9px; background: #242424; color: white; }
+.blingd-admin-quick-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.blingd-admin-quick-grid a { min-height: 83px; display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 13px; border: 1px solid #333; border-radius: 12px; background: #202020; color: white; font-size: 12px; text-decoration: none; }
+.blingd-admin-quick-grid svg { color: var(--admin-accent); }
+@media (min-width: 1024px) { .blingd-admin-tabs { display: none; } }
+@media (prefers-reduced-motion: reduce) { .blingd-admin *, .blingd-admin *::before, .blingd-admin *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }

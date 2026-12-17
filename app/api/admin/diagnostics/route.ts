@@ -11,7 +11,7 @@ export async function GET(request: Request) {
   const headers = { "Cache-Control": "private, no-store" };
   if (!isAdminRequest(request)) return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers });
   const missing = getMissingServerAppwriteConfig();
-  if (missing.length) return NextResponse.json({ ok: false, missing, message: `Missing Vercel Production settings: ${missing.join(", ")}. Add them and redeploy.` }, { headers });
+  if (missing.length) return NextResponse.json({ ok: false, missing, message: `Missing Appwrite Site settings: ${missing.join(", ")}. Add them and redeploy.` }, { headers });
   const config = getServerAppwriteConfig();
   const collectionId = process.env.APPWRITE_CATEGORIES_COLLECTION_ID || process.env.NEXT_PUBLIC_APPWRITE_CATEGORIES_COLLECTION_ID || "blingd_categories";
   try {
@@ -25,7 +25,7 @@ export async function GET(request: Request) {
       collection_not_found: "The BLINGD categories collection was not found. Set APPWRITE_CATEGORIES_COLLECTION_ID to blingd_categories.",
       general_unauthorized_scope: "The server API key lacks the required scope. Category loading needs documents.read; creating categories needs documents.write. Use a key from this Appwrite project.",
       user_unauthorized: "Appwrite rejected the server API key. Check APPWRITE_API_KEY belongs to the selected project and is active.",
-      project_key_expired: "APPWRITE_API_KEY has expired. Replace it securely in Vercel Production and redeploy.",
+      project_key_expired: "APPWRITE_API_KEY has expired. Replace it securely in the Appwrite Site and redeploy.",
     };
     const message = (details.type && hints[details.type]) || (details.code === 401 || details.code === 403
       ? "Appwrite rejected the API key or data permissions. Check its project and documents.read/documents.write scopes."
