@@ -594,14 +594,20 @@ export async function POST(req: Request) {
           { status: 400 },
         );
       }
+      if (deliveryLocation.state === "Lagos" && deliveryLocation.type !== "sub_location") {
+        return NextResponse.json(
+          { error: "Choose Lagos Island or Mainland to calculate delivery." },
+          { status: 400 },
+        );
+      }
       deliveryPrice = Number(deliveryLocation.price || 0);
       deliveryOption =
         deliveryLocation.type === "sub_location"
           ? `${deliveryLocation.name}, ${deliveryLocation.state}`
           : `${deliveryLocation.state} (Home Delivery)`;
-    } else if (isManualOrder) {
+    } else if (deliveryCountry === "NG") {
       return NextResponse.json(
-        { error: "Choose a delivery location for the manual order" },
+        { error: "Choose a delivery location before placing your order." },
         { status: 400 },
       );
     }

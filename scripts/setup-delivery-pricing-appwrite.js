@@ -1,4 +1,4 @@
-const { Client, Databases, ID, IndexType } = require('node-appwrite');
+const { Client, Databases, IndexType, Query } = require('node-appwrite');
 
 const endpoint = process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT || 'https://fra.cloud.appwrite.io/v1';
 const projectId = process.env.APPWRITE_PROJECT_ID || process.env.NEXT_PUBLIC_APPWRITE_PROJECT;
@@ -13,29 +13,17 @@ if (!projectId || !apiKey || !databaseId) {
 const client = new Client().setEndpoint(endpoint).setProject(projectId).setKey(apiKey);
 const databases = new Databases(client);
 
-const states = [
-  ['Abia', 8000], ['Adamawa', 8000], ['Akwa Ibom', 8000], ['Anambra', 8000],
-  ['Bauchi', 8000], ['Bayelsa', 8000], ['Benue', 8000], ['Borno', 8000],
-  ['Cross River', 8000], ['Delta', 8000], ['Ebonyi', 8000], ['Edo', 8000],
-  ['Ekiti', 8000], ['Enugu', 8000], ['FCT - Abuja', 7000], ['Gombe', 8000],
-  ['Imo', 8000], ['Jigawa', 8000], ['Kaduna', 8000], ['Kano', 8000],
-  ['Katsina', 8000], ['Kebbi', 8000], ['Kogi', 8000], ['Kwara', 8000],
-  ['Lagos', 4000], ['Nasarawa', 8000], ['Niger', 8000], ['Ogun', 8000],
-  ['Ondo', 8000], ['Osun', 8000], ['Oyo', 8000], ['Plateau', 8000],
-  ['Rivers', 8000], ['Sokoto', 8000], ['Taraba', 8000], ['Yobe', 8000],
-  ['Zamfara', 8000],
+const stateNames = [
+  'Abia', 'Adamawa', 'Akwa Ibom', 'Anambra', 'Bauchi', 'Bayelsa', 'Benue', 'Borno',
+  'Cross River', 'Delta', 'Ebonyi', 'Edo', 'Ekiti', 'Enugu', 'FCT - Abuja', 'Gombe',
+  'Imo', 'Jigawa', 'Kaduna', 'Kano', 'Katsina', 'Kebbi', 'Kogi', 'Kwara', 'Lagos',
+  'Nasarawa', 'Niger', 'Ogun', 'Ondo', 'Osun', 'Oyo', 'Plateau', 'Rivers', 'Sokoto',
+  'Taraba', 'Yobe', 'Zamfara',
 ];
-
-const subLocations = [
-  ['FCT - Abuja', 'Nile University', 7000],
-  ['FCT - Abuja', 'Baze University', 7000],
-  ['FCT - Abuja', 'Veritas University', 7000],
-  ['FCT - Abuja', 'University of Abuja (UNIABUJA)', 7000],
-  ['Ogun', 'Babcock University', 8000],
-  ['Ogun', 'Covenant University', 8000],
-  ['Lagos', 'Pan-Atlantic University (PAU)', 4000],
-  ['Lagos', 'University of Lagos (UNILAG)', 4000],
-  ['Oyo', 'Obafemi Awolowo University (OAU)', 8000],
+const interstatePrice = 10000;
+const lagosAreas = [
+  ['Lagos Island', 5500],
+  ['Lagos Mainland', 7500],
 ];
 
 const slug = (value) => value.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 30);
@@ -79,12 +67,12 @@ async function ensureIndex(key, type, attributes) {
   }
 }
 
-async function createIfMissing(documentId, data) {
-  try {
-    await databases.getDocument(databaseId, collectionId, documentId);
-  } catch (error) {
-    if (error.code !== 404) throw error;
+async function upsert(existing, documentId, data) {
+  const current = existing.get(documentId);
+  if (!current) {
     await databases.createDocument(databaseId, collectionId, documentId, data);
+  } else if (Object.entries(data).some(([key, value]) => current[key] !== value)) {
+    await databases.updateDocument(databaseId, collectionId, documentId, data);
   }
 }
 
@@ -100,13 +88,27 @@ async function main() {
   await ensureIndex('state_idx', IndexType.Key, ['state']);
   await ensureIndex('type_idx', IndexType.Key, ['type']);
 
-  for (let index = 0; index < states.length; index += 1) {
-    const [state, price] = states[index];
-    await createIfMissing(`state_${slug(state)}`, { state, name: state, price, type: 'state', active: true, sortOrder: index });
+  const current = await databases.listDocuments(databaseId, collectionId, [Query.limit(200)]);
+  const existing = new Map(current.documents.map((document) => [document.$id, document]));
+
+  for (let index = 0; index < stateNames.length; index += 1) {
+    const state = stateNames[index];
+    // Lagos is a heading only; checkout requires an Island or Mainland choice.
+    const price = state === 'Lagos' ? 0 : interstatePrice;
+    await upsert(existing, `state_${slug(state)}`, { state, name: state, price, type: 'state', active: true, sortOrder: index });
   }
-  for (let index = 0; index < subLocations.length; index += 1) {
-    const [state, name, price] = subLocations[index];
-    await createIfMissing(`place_${slug(name)}`, { state, name, price, type: 'sub_location', active: true, sortOrder: index });
+  for (let index = 0; index < lagosAreas.length; index += 1) {
+    const [name, price] = lagosAreas[index];
+    await upsert(existing, `place_${slug(name)}`, { state: 'Lagos', name, price, type: 'sub_location', active: true, sortOrder: index });
+  }
+
+  // Retire obsolete Lagos landmarks and bring any existing interstate areas to the same rate.
+  for (const document of current.documents) {
+    if (document.type !== 'sub_location' || lagosAreas.some(([name]) => document.name === name)) continue;
+    const patch = document.state === 'Lagos' ? { active: false } : { price: interstatePrice };
+    if (Object.entries(patch).some(([key, value]) => document[key] !== value)) {
+      await databases.updateDocument(databaseId, collectionId, document.$id, patch);
+    }
   }
 
   const result = await databases.listDocuments(databaseId, collectionId);

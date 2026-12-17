@@ -26,7 +26,7 @@ export async function GET() {
       }))
       .sort((a, b) => a.state.localeCompare(b.state) || a.sortOrder - b.sortOrder || a.name.localeCompare(b.name));
 
-    return NextResponse.json({ locations });
+    return NextResponse.json({ locations }, { headers: { "Cache-Control": "no-store" } });
   } catch (error: any) {
     console.error("Failed to load delivery locations:", error?.message || error);
     return NextResponse.json({ error: "Delivery pricing is temporarily unavailable" }, { status: 503 });

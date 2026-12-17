@@ -458,7 +458,7 @@ const CheckoutPage: React.FC = () => {
   } else if (selectedDelivery && destinationCountry === "NG") {
     deliveryFee = selectedDelivery.price;
     deliveryName = `${selectedDelivery.name}, ${selectedDelivery.state}`;
-  } else if (selectedState && destinationCountry === "NG") {
+  } else if (selectedState && selectedState.state !== "Lagos" && destinationCountry === "NG") {
     deliveryFee = selectedState.price;
     deliveryName = `${selectedState.state} (Home Delivery)`;
   }
@@ -502,7 +502,7 @@ const CheckoutPage: React.FC = () => {
     internationalDestination && !activeShippingQuote?.available;
   const deliverySelectionReady = internationalDestination
     ? Boolean(activeShippingQuote?.available)
-    : Boolean(selectedDelivery || selectedState);
+    : Boolean(selectedDelivery || (selectedState && selectedState.state !== "Lagos"));
   const checkoutOptionsReady =
     !checkoutOptionsLoading && !deliveryLoadError;
   const destinationName = getDestinationName(destinationCountry);
@@ -731,7 +731,7 @@ const CheckoutPage: React.FC = () => {
                 Orders begin processing after payment confirmation. For delivery within Nigeria, estimated arrival is 1–3 days in Lagos or 3–5 working days in other states. These are estimates and may change due to traffic, weather or logistics.
               </li>
               <li>
-                Please be reachable on your delivery date. A missed delivery attempt requires another delivery fee before redelivery.
+                Please be reachable on your delivery date. A missed delivery attempt carries an additional ₦2,500 redelivery fee.
               </li>
               <li>
                 Check your item and colour, address and phone number before paying. Incorrect item or colour selection does not qualify for a free swap; incorrect delivery details may cause extra costs.
@@ -853,8 +853,9 @@ const CheckoutPage: React.FC = () => {
                                     {s.name || s.state}
                                   </span>
                                   <span className="text-[10px] text-gray-500">
-                                    Standard delivery ·{" "}
-                                    {formatCurrency(s.price, currency)}
+                                    {s.state === "Lagos"
+                                      ? "Choose Island or Mainland next"
+                                      : `Standard delivery · ${formatCurrency(s.price, currency)}`}
                                   </span>
                                 </div>
                                 {selectedState?.state === s.state && (
@@ -873,9 +874,9 @@ const CheckoutPage: React.FC = () => {
                         Area / Landmark
                       </label>
                       <p className="text-xs leading-relaxed text-gray-500">
-                        Check the dropdown to see if your area or landmark is
-                        listed. If it isn&apos;t, you can continue with the
-                        standard delivery rate.
+                        {selectedState.state === "Lagos"
+                          ? "Choose Lagos Island (₦5,500) or Lagos Mainland (₦7,500) to calculate delivery."
+                          : "Choose a listed area, or continue with the standard state rate."}
                       </p>
                       <button
                         type="button"
@@ -888,7 +889,9 @@ const CheckoutPage: React.FC = () => {
                         <span className="text-sm font-semibold text-gray-900">
                           {selectedDelivery
                             ? selectedDelivery.name
-                            : `Use ${selectedState.state} standard rate`}
+                            : selectedState.state === "Lagos"
+                              ? "Select Lagos Island or Mainland"
+                              : `Use ${selectedState.state} standard rate`}
                         </span>
                         <ChevronDown
                           className={`w-5 h-5 text-gray-500 transition-transform ${deliveryDropdownOpen ? "rotate-180" : ""}`}
@@ -908,21 +911,23 @@ const CheckoutPage: React.FC = () => {
                             />
                           </div>
                           <div className="max-h-60 overflow-y-auto bg-white">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setSelectedDelivery(null);
-                                setDeliveryDropdownOpen(false);
-                              }}
-                              className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-gray-50"
-                            >
-                              <span className="text-sm font-medium">
-                                Standard {selectedState.state} rate
-                              </span>
-                              <span className="text-xs text-gray-500">
-                                {formatCurrency(selectedState.price, currency)}
-                              </span>
-                            </button>
+                            {selectedState.state !== "Lagos" && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSelectedDelivery(null);
+                                  setDeliveryDropdownOpen(false);
+                                }}
+                                className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-gray-50"
+                              >
+                                <span className="text-sm font-medium">
+                                  Standard {selectedState.state} rate
+                                </span>
+                                <span className="text-xs text-gray-500">
+                                  {formatCurrency(selectedState.price, currency)}
+                                </span>
+                              </button>
+                            )}
                             {filteredDeliveryOptions.map((opt) => (
                               <button
                                 key={opt.$id}
@@ -966,7 +971,7 @@ const CheckoutPage: React.FC = () => {
                   )}
 
                   {/* Show effective delivery price */}
-                  {selectedState && (
+                  {deliverySelectionReady && selectedState && (
                     <div className="p-4 border-2 border-black rounded-xl animate-in fade-in slide-in-from-top-2 text-gray-900">
                       <div className="flex items-center gap-2 mb-1">
                         <MapPin size={18} className="text-gray-900" />

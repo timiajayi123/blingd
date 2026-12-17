@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { Query } from "node-appwrite";
 import { serverDatabase } from "@/lib/serverAppwrite";
 
+export const dynamic = "force-dynamic";
+
 const databaseId =
   process.env.APPWRITE_DATABASE_ID ||
   process.env.NEXT_PUBLIC_APPWRITE_DATABASE_ID ||
@@ -66,9 +68,7 @@ export async function GET() {
     return NextResponse.json(
       { deliveryOptions, packagingOptions },
       {
-        headers: {
-          "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
-        },
+        headers: { "Cache-Control": "no-store" },
       },
     );
   } catch (error: any) {
