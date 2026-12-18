@@ -18,6 +18,7 @@ const Header = () => {
   const isGalleryPage = pathname === "/gallery";
   const isHomePage = pathname === "/";
   const isCartPage = pathname === "/cart";
+  const isCheckoutPage = pathname === "/checkout" || pathname?.startsWith("/checkout/");
   const isProductDetailsPage = pathname?.startsWith("/product-details");
   const isAdminPage = pathname?.startsWith("/admin");
 
@@ -48,7 +49,7 @@ const Header = () => {
     (scrolled && !isStorefrontPage && !isLightPage) || !isLightPage
       ? "text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]"
       : "text-black";
-if (isHomePage || isStorefrontPage || isGalleryPage || isProductDetailsPage || isAdminPage || isCartPage) return null;
+if (isHomePage || isStorefrontPage || isGalleryPage || isProductDetailsPage || isAdminPage || isCartPage || isCheckoutPage) return null;
 
   return (
     <header

@@ -868,7 +868,26 @@ const CheckoutPage: React.FC = () => {
                     )}
                   </div>
 
-                  {selectedState && stateSubLocations.length > 0 && (
+                  {selectedState?.state === "Lagos" && (
+                    <div className="space-y-3">
+                      <p className="text-[10px] font-black tracking-widest uppercase text-gray-500">Lagos delivery area</p>
+                      <div className="grid grid-cols-2 gap-3">
+                        {stateSubLocations.map((option) => (
+                          <button
+                            key={option.$id}
+                            type="button"
+                            aria-pressed={selectedDelivery?.$id === option.$id}
+                            onClick={() => setSelectedDelivery(option)}
+                            className={`rounded-xl border px-4 py-3 text-left transition-colors ${selectedDelivery?.$id === option.$id ? "border-black bg-black text-white" : "border-gray-200 bg-white text-black hover:border-gray-400"}`}
+                          >
+                            <span className="block text-sm font-semibold">{option.name}</span>
+                            <span className="mt-1 block text-xs">{formatCurrency(option.price, currency)}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {selectedState && selectedState.state !== "Lagos" && stateSubLocations.length > 0 && (
                     <div className="space-y-3">
                       <label className="text-[10px] font-black tracking-widest uppercase text-gray-400">
                         Area / Landmark
