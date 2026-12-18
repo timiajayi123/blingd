@@ -174,7 +174,7 @@ const ProductDetail = ({ productId, initialProduct }: ProductDetailProps) => {
       freeDelivery: product.freeDelivery ?? false,
       selectedSize: selectedSize || null,
     });
-    toast.success('Added to bag');
+    toast.success('Added to bag', { description: selectedSize ? `${product.Name} (${selectedSize})` : product.Name });
   };
 
   if (!product) {

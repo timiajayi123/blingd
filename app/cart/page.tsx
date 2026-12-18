@@ -130,8 +130,7 @@ const Cart = () => {
     return (
       <main className="min-h-screen bg-black px-6 pb-24 pt-32 text-white sm:pt-40">
         <div className="mx-auto max-w-6xl border-b border-white/15 pb-7">
-          <p className="text-[10px] font-medium uppercase tracking-[0.28em] text-white/45">BLING&apos;D / Cart</p>
-          <h1 className="mt-5 text-3xl uppercase tracking-[-0.07em] sm:text-5xl" style={{ fontFamily: 'Michroma, sans-serif' }}>Your bag</h1>
+          <h1 className="text-3xl uppercase tracking-[-0.07em] sm:text-5xl" style={{ fontFamily: 'Michroma, sans-serif' }}>Your bag</h1>
         </div>
         <motion.div 
           initial={{ opacity: 0, y: 10 }}
@@ -157,7 +156,6 @@ const Cart = () => {
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <header className="mb-8 flex flex-wrap items-end justify-between gap-6 border-b border-white/15 pb-8 sm:mb-12">
           <div>
-            <p className="mb-5 text-[10px] font-medium uppercase tracking-[0.28em] text-white/45">BLING&apos;D / Cart</p>
             <h1 className="text-3xl uppercase tracking-[-0.07em] sm:text-5xl" style={{ fontFamily: 'Michroma, sans-serif' }}>
               Your bag
             </h1>
@@ -212,13 +210,13 @@ const Cart = () => {
                     className="py-6 sm:py-8"
                   >
                     <div className="flex gap-4 sm:gap-7">
-                      <Link href={`/product-details/${item.$id}`} className="relative block aspect-[3/4] w-24 shrink-0 overflow-hidden bg-zinc-900 sm:w-36">
+                      <Link href={`/product-details/${item.$id}`} className="relative block aspect-[3/4] w-28 shrink-0 overflow-hidden bg-zinc-900 sm:w-36">
                         <Image
                           src={getImageUrl(item.image || '/placeholder.svg')}
                           alt={item.name}
                           fill
-                          sizes="(max-width: 640px) 96px, 144px"
-                          className="object-cover"
+                          sizes="(max-width: 640px) 112px, 144px"
+                          className="object-contain"
                         />
                       </Link>
 

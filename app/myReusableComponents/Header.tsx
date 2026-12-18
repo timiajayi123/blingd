@@ -48,7 +48,7 @@ const Header = () => {
     (scrolled && !isStorefrontPage && !isLightPage) || !isLightPage
       ? "text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]"
       : "text-black";
-if (isHomePage || isStorefrontPage || isGalleryPage || isProductDetailsPage || isAdminPage) return null;
+if (isHomePage || isStorefrontPage || isGalleryPage || isProductDetailsPage || isAdminPage || isCartPage) return null;
 
   return (
     <header
