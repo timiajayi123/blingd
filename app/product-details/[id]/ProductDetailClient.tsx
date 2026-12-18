@@ -199,7 +199,7 @@ const ProductDetail = ({ productId, initialProduct }: ProductDetailProps) => {
 
   return (
     <div className="bg-white text-black min-h-screen font-sans selection:bg-black selection:text-white">
-      {loading && <StorefrontLoadingScreen />}
+      <StorefrontLoadingScreen loading={loading} />
       {/* Refined Minimalist Header */}
       <nav className="fixed top-0 left-0 right-0 z-[100] px-6 py-8 flex justify-between items-center bg-transparent border-b border-transparent">
         <button 
