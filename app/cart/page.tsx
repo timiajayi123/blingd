@@ -209,13 +209,13 @@ const Cart = () => {
                     exit={{ opacity: 0, transition: { duration: 0.2 } }}
                     className="py-6 sm:py-8"
                   >
-                    <div className="flex gap-4 sm:gap-7">
-                      <Link href={`/product-details/${item.$id}`} className="relative block aspect-[3/4] w-28 shrink-0 overflow-hidden bg-zinc-900 sm:w-36">
+                    <div className="flex flex-col gap-4 sm:flex-row sm:gap-7">
+                      <Link href={`/product-details/${item.$id}`} className="relative block aspect-[3/4] w-full shrink-0 overflow-hidden bg-zinc-900 sm:w-36">
                         <Image
                           src={getImageUrl(item.image || '/placeholder.svg')}
                           alt={item.name}
                           fill
-                          sizes="(max-width: 640px) 112px, 144px"
+                          sizes="(max-width: 640px) 90vw, 144px"
                           className="object-contain"
                         />
                       </Link>
