@@ -1,75 +1,24 @@
-
 "use client";
 
-import { motion } from "framer-motion";
-import { useEffect, useState } from "react";
-import { getPublicMediaUrl } from "@/lib/publicMedia";
+import { motion, useReducedMotion } from "framer-motion";
 
-const StorefrontLoadingScreen = ({ onComplete, whiteBackground = false, transparentBackground = false }: { onComplete?: () => void, whiteBackground?: boolean, transparentBackground?: boolean }) => {
-  const fullText = "BLING’D";
-  const [displayText, setDisplayText] = useState("");
-  const [phase, setPhase] = useState<"opening" | "typing" | "waiting" | "deleting">("opening");
-
-  useEffect(() => {
-    let timer: NodeJS.Timeout;
-
-    if (phase === "opening") {
-      timer = setTimeout(() => setPhase("typing"), 200);
-    } else if (phase === "typing") {
-      if (displayText.length < fullText.length) {
-        timer = setTimeout(() => {
-          setDisplayText(fullText.slice(0, displayText.length + 1));
-        }, 30);
-      } else {
-        timer = setTimeout(() => setPhase("waiting"), 300);
-      }
-    } else if (phase === "waiting") {
-      timer = setTimeout(() => setPhase("deleting"), 150);
-    } else if (phase === "deleting") {
-      if (displayText.length > 0) {
-        timer = setTimeout(() => {
-          setDisplayText(displayText.slice(0, -1));
-        }, 30);
-      } else {
-        timer = setTimeout(() => {
-          if (onComplete) onComplete();
-        }, 100);
-      }
-    }
-
-    return () => clearTimeout(timer);
-  }, [displayText, phase, onComplete, fullText]);
+export default function StorefrontLoadingScreen() {
+  const reducedMotion = useReducedMotion();
 
   return (
-    <motion.div 
-      initial={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.5 }}
-      className={`fixed inset-0 flex items-center justify-center z-[9999] overflow-hidden ${transparentBackground ? 'bg-transparent' : whiteBackground ? 'bg-white' : 'bg-black/10 backdrop-blur-[2px]'}`} 
+    <div
+      role="status"
+      aria-label="Loading product"
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-white/35 backdrop-blur-md"
     >
-      <div className="flex flex-col items-center gap-8 px-8 md:px-16 overflow-visible">
-          <div className="flex items-center overflow-visible w-full justify-center">
-            <div className="flex items-center flex-nowrap overflow-visible pr-2 md:pr-8 min-w-[1ch]">
-              <motion.img
-                src={getPublicMediaUrl("/blingd-logo.png")}
-                alt="Loading..."
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ 
-                  opacity: [0.5, 1, 0.5], 
-                  scale: [0.95, 1.05, 0.95] 
-                }}
-                transition={{
-                  duration: 2,
-                  repeat: Infinity,
-                  ease: "easeInOut"
-                }}
-                className="w-64 h-64 md:w-96 md:h-96 object-contain"
-              />
-            </div>
-        </div>
-      </div>
-    </motion.div>
+      <motion.img
+        src="/blingd-logo.png"
+        alt=""
+        initial={false}
+        animate={reducedMotion ? {} : { scale: [0.97, 1, 0.97] }}
+        transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+        className="h-32 w-24 rounded-lg object-contain [filter:invert(1)] md:h-44 md:w-32"
+      />
+    </div>
   );
-};
-
-export default StorefrontLoadingScreen;
+}
