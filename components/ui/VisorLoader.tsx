@@ -22,7 +22,7 @@ export default function VisorLoader({
   ready,
   onComplete,
   color = "#92959b",
-  imageSrc = "/images/visor-loader.png",
+  imageSrc = "/images/visor-loader-v2.webp",
 }: VisorLoaderProps) {
   const reducedMotion = useReducedMotion();
   const [progress, setProgress] = useState(3);

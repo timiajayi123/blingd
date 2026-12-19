@@ -87,6 +87,7 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [...adminHeaderRules,
+      ...['/images/visor-loader-v2.webp', '/images/IMG_2793-v2.webp'].map(source => ({ source, headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] })),
       ...(process.env.APP_ENV === "preview" ? [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }] : []),
       { source: "/:path*", has: [{ type: "host", value: "blingd\\.appwrite\\.network" }], headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
       {

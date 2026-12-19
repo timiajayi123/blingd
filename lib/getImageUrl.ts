@@ -1,3 +1,4 @@
+import optimizedMedia from './blingd-optimized-media-map.json';
 import copiedMedia from './blingd-media-map.json';
 
 export const getImageUrl = (fileId: string) => {
@@ -6,11 +7,25 @@ export const getImageUrl = (fileId: string) => {
   const value = String(fileId).replace(/[`'"]/g, '').trim();
   if (!value) return '/placeholder.svg';
 
+  // Serve immutable, pre-optimized catalogue copies without a proxy execution.
+  try {
+    const url = new URL(value);
+    const endpoint = new URL(process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT || 'https://fra.cloud.appwrite.io/v1');
+    const match = url.pathname.match(/^\/v1\/storage\/buckets\/blingd_media\/files\/([^/]+)\/view$/);
+    if (url.origin === endpoint.origin && match) {
+      const optimized = (optimizedMedia as Record<string, string>)[match[1]];
+      if (optimized) return optimized;
+    }
+  } catch { /* Relative paths and legacy IDs are handled below. */ }
+
   if (process.env.NEXT_PUBLIC_MEDIA_PROVIDER === 'appwrite') {
     try {
       const url = new URL(value);
       const copied = (copiedMedia as Record<string, string>)[url.href];
-      if (copied) return copied;
+      if (copied) {
+        const id = new URL(copied).pathname.match(/\/files\/([^/]+)\/view$/)?.[1];
+        return (id && (optimizedMedia as Record<string, string>)[id]) || copied;
+      }
       const endpoint = new URL(process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT || 'https://fra.cloud.appwrite.io/v1');
       // Our public catalogue bucket needs no proxy or paid image transform.
       if (url.origin === endpoint.origin && url.pathname.startsWith('/v1/storage/buckets/blingd_media/files/') && url.pathname.endsWith('/view')) return value;

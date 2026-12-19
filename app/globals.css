@@ -20,7 +20,7 @@ body:has(.blank-homepage) .scanlines {
   background-image:
     linear-gradient(to bottom, transparent 40%, rgb(0 0 0 / 0.15) 60%, rgb(0 0 0 / 0.65) 80%, #000 98%),
     linear-gradient(90deg, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.04)),
-    url("/images/IMG_2793.png");
+    url("/images/IMG_2793-v2.webp");
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
@@ -197,7 +197,7 @@ body:has(.blank-homepage) .scanlines {
   top: 100%;
   width: clamp(4.25rem, 12vw, 9rem);
   aspect-ratio: 2;
-  background: url("/images/visor-loader.png") center / 115% auto no-repeat;
+  background: url("/images/visor-loader-v2.webp") center / 115% auto no-repeat;
   filter: url("#footer-visor-outline");
   opacity: 0;
   animation: footer-visor-float 16s linear infinite;
